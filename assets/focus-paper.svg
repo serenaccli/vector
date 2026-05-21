@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice">
+  <rect width="900" height="620" fill="#fff8ea"/>
+  <g opacity=".55" stroke="#eadcc7" stroke-width="2">
+    <path d="M0 74h900"/><path d="M0 132h900"/><path d="M0 190h900"/><path d="M0 248h900"/><path d="M0 306h900"/><path d="M0 364h900"/><path d="M0 422h900"/><path d="M0 480h900"/><path d="M0 538h900"/>
+    <path d="M104 0v620"/><path d="M198 0v620"/><path d="M292 0v620"/><path d="M386 0v620"/><path d="M480 0v620"/><path d="M574 0v620"/><path d="M668 0v620"/><path d="M762 0v620"/>
+  </g>
+  <rect x="126" y="82" width="648" height="386" fill="#fffdf6" opacity=".82"/>
+  <rect x="158" y="112" width="220" height="22" fill="#d9bf91"/>
+  <rect x="158" y="164" width="584" height="12" fill="#dfd1bd"/>
+  <rect x="158" y="204" width="510" height="12" fill="#dfd1bd"/>
+  <rect x="158" y="244" width="558" height="12" fill="#dfd1bd"/>
+  <rect x="158" y="284" width="430" height="12" fill="#dfd1bd"/>
+  <rect x="156" y="354" width="168" height="56" fill="#f0dfbf"/>
+  <rect x="360" y="354" width="168" height="56" fill="#ead6b8"/>
+  <rect x="564" y="354" width="168" height="56" fill="#f0dfbf"/>
+  <rect y="520" width="900" height="100" fill="#efe0c9"/>
+  <g fill="#9a7b5b">
+    <rect x="622" y="480" width="126" height="14"/>
+    <rect x="646" y="494" width="12" height="58"/>
+    <rect x="714" y="494" width="12" height="58"/>
+  </g>
+</svg>

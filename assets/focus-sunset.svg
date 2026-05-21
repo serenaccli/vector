@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#7f92c8"/>
+      <stop offset=".42" stop-color="#efb59c"/>
+      <stop offset=".76" stop-color="#f8d8a5"/>
+      <stop offset="1" stop-color="#fff2d6"/>
+    </linearGradient>
+    <linearGradient id="room" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff4df"/>
+      <stop offset="1" stop-color="#e7c8a4"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="900" height="620" fill="url(#sky)"/>
+  <circle cx="686" cy="230" r="96" fill="#ff9367" filter="url(#glow)"/>
+  <rect y="282" width="900" height="16" fill="#ffe0a8" opacity=".45"/>
+  <rect y="302" width="900" height="318" fill="url(#room)"/>
+
+  <g opacity=".42" fill="#ffffff">
+    <rect x="84" y="92" width="178" height="18"/>
+    <rect x="316" y="132" width="124" height="16"/>
+    <rect x="514" y="78" width="210" height="18"/>
+  </g>
+
+  <g transform="translate(164 94)">
+    <rect x="0" y="0" width="572" height="304" fill="#fff8ea"/>
+    <rect x="0" y="0" width="572" height="26" fill="#d6b487"/>
+    <rect x="28" y="50" width="516" height="198" fill="#ffd29d"/>
+    <rect x="46" y="68" width="480" height="162" fill="#9ab0d0"/>
+    <rect x="284" y="50" width="8" height="198" fill="#fff8ea"/>
+    <rect x="28" y="144" width="516" height="8" fill="#fff8ea"/>
+    <rect x="-22" y="274" width="616" height="18" fill="#b78662"/>
+  </g>
+
+  <g transform="translate(230 292)">
+    <rect x="0" y="0" width="440" height="142" fill="#f7e3c4"/>
+    <rect x="34" y="32" width="120" height="14" fill="#c9a57d"/>
+    <rect x="34" y="70" width="180" height="12" fill="#d9c0a2"/>
+    <rect x="268" y="30" width="92" height="70" fill="#c79a72"/>
+    <rect x="284" y="44" width="60" height="42" fill="#ffe0a1" filter="url(#glow)"/>
+    <rect x="-26" y="126" width="492" height="18" fill="#9c644e"/>
+  </g>
+
+  <g fill="#718e65">
+    <rect x="78" y="344" width="70" height="58"/>
+    <rect x="112" y="308" width="62" height="68"/>
+    <rect x="728" y="342" width="72" height="58"/>
+    <rect x="760" y="306" width="66" height="70"/>
+  </g>
+
+  <rect y="510" width="900" height="110" fill="#d9bc98"/>
+  <g opacity=".32" fill="#b59576">
+    <rect x="0" y="548" width="900" height="7"/>
+    <rect x="0" y="590" width="900" height="7"/>
+  </g>
+</svg>

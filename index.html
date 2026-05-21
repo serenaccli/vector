@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vector</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="start-screen" id="startScreen">
+        <div class="start-copy">
+          <p class="eyebrow">Vector</p>
+          <h1>See how your life fits together.</h1>
+          <p class="lead">A premium planning workspace for students with real commitments: school, family, applications, goals, opportunities, and the messy work between them.</p>
+          <button class="primary-action" type="button" id="startVector">Start Vector</button>
+        </div>
+        <div class="start-orbit" aria-hidden="true">
+          <span>School</span>
+          <span>Goals</span>
+          <span>Family</span>
+          <span>Future</span>
+        </div>
+      </section>
+
+      <section class="auth-screen is-hidden" id="authScreen">
+        <div class="auth-card">
+          <p class="eyebrow">Login</p>
+          <h1>Make your workspace.</h1>
+          <p class="lead">Sign in to shape your Vector workspace around one clear ideal and the real commitments around it.</p>
+          <form class="auth-form" id="authForm">
+            <label>
+              Email
+              <input id="authEmail" type="email" placeholder="you@example.com" required />
+            </label>
+            <label>
+              Password
+              <input id="authPassword" type="password" placeholder="Create a password" required />
+            </label>
+            <button class="primary-action" type="submit">Continue to setup</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="setup-screen is-hidden" id="setupScreen">
+        <div class="setup-card">
+          <div class="setup-progress">
+            <span class="is-current" data-step-dot="0"></span>
+            <span data-step-dot="1"></span>
+            <span data-step-dot="2"></span>
+          </div>
+          <form id="onboardingForm">
+            <section class="setup-step is-active" data-setup-step="0">
+              <p class="eyebrow">Step 01</p>
+              <h1>What should Vector call you?</h1>
+              <label>
+                Name
+                <input id="setupName" type="text" placeholder="Mina" />
+              </label>
+            </section>
+            <section class="setup-step" data-setup-step="1">
+              <p class="eyebrow">Step 02</p>
+              <h1>What is the overarching ideal?</h1>
+              <fieldset class="choice-field">
+                <legend>Pick the life areas this ideal needs to hold together</legend>
+                <div class="goal-checklist">
+                  <section>
+                    <h3>Education</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="university" data-goal-type /> College</label>
+                      <label><input type="checkbox" value="grades" data-goal-type /> Grades</label>
+                      <label><input type="checkbox" value="exams" data-goal-type /> Exams</label>
+                      <label><input type="checkbox" value="scholarship" data-goal-type /> Scholarships</label>
+                      <label><input type="checkbox" value="study-abroad" data-goal-type /> Study abroad</label>
+                      <label><input type="checkbox" value="grad-school" data-goal-type /> Grad school</label>
+                      <label><input type="checkbox" value="academic-olympiad" data-goal-type /> Olympiads</label>
+                      <label><input type="checkbox" value="reading" data-goal-type /> Reading</label>
+                      <label><input type="checkbox" value="research" data-goal-type /> Research</label>
+                      <label><input type="checkbox" value="language" data-goal-type /> Languages</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Applications</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="personal-statement" data-goal-type /> Personal statement</label>
+                      <label><input type="checkbox" value="recommendations" data-goal-type /> Recommendations</label>
+                      <label><input type="checkbox" value="extracurriculars" data-goal-type /> Extracurriculars</label>
+                      <label><input type="checkbox" value="financial-aid" data-goal-type /> Financial aid</label>
+                      <label><input type="checkbox" value="interview" data-goal-type /> Interviews</label>
+                      <label><input type="checkbox" value="resume" data-goal-type /> Resume</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Work</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="career" data-goal-type /> Career</label>
+                      <label><input type="checkbox" value="internship" data-goal-type /> Internships</label>
+                      <label><input type="checkbox" value="job" data-goal-type /> Part-time job</label>
+                      <label><input type="checkbox" value="remote" data-goal-type /> Remote work</label>
+                      <label><input type="checkbox" value="networking" data-goal-type /> Networking</label>
+                      <label><input type="checkbox" value="portfolio" data-goal-type /> Portfolio</label>
+                      <label><input type="checkbox" value="freelancing" data-goal-type /> Freelancing</label>
+                      <label><input type="checkbox" value="volunteering" data-goal-type /> Volunteering</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Career Fields</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="software-engineering" data-goal-type /> Software engineering</label>
+                      <label><input type="checkbox" value="product-design" data-goal-type /> Product design</label>
+                      <label><input type="checkbox" value="product-management" data-goal-type /> Product management</label>
+                      <label><input type="checkbox" value="data-analyst" data-goal-type /> Data analyst</label>
+                      <label><input type="checkbox" value="ux-research" data-goal-type /> UX research</label>
+                      <label><input type="checkbox" value="consulting" data-goal-type /> Consulting</label>
+                      <label><input type="checkbox" value="finance-career" data-goal-type /> Finance career</label>
+                      <label><input type="checkbox" value="marketing" data-goal-type /> Marketing</label>
+                      <label><input type="checkbox" value="journalism" data-goal-type /> Journalism</label>
+                      <label><input type="checkbox" value="teaching" data-goal-type /> Teaching</label>
+                      <label><input type="checkbox" value="psychology" data-goal-type /> Psychology</label>
+                      <label><input type="checkbox" value="architecture" data-goal-type /> Architecture</label>
+                      <label><input type="checkbox" value="civil-engineering" data-goal-type /> Civil engineering</label>
+                      <label><input type="checkbox" value="biomedical" data-goal-type /> Biomedical</label>
+                      <label><input type="checkbox" value="environmental-science" data-goal-type /> Environmental science</label>
+                      <label><input type="checkbox" value="international-relations" data-goal-type /> International relations</label>
+                      <label><input type="checkbox" value="entrepreneurship" data-goal-type /> Entrepreneurship</label>
+                      <label><input type="checkbox" value="game-studio" data-goal-type /> Game studio</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Money</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="finance" data-goal-type /> Finance</label>
+                      <label><input type="checkbox" value="savings" data-goal-type /> Savings</label>
+                      <label><input type="checkbox" value="income" data-goal-type /> Income</label>
+                      <label><input type="checkbox" value="investing" data-goal-type /> Investing</label>
+                      <label><input type="checkbox" value="budget" data-goal-type /> Budgeting</label>
+                      <label><input type="checkbox" value="debt" data-goal-type /> Debt avoidance</label>
+                      <label><input type="checkbox" value="housing" data-goal-type /> Housing</label>
+                      <label><input type="checkbox" value="emergency-fund" data-goal-type /> Emergency fund</label>
+                      <label><input type="checkbox" value="independence" data-goal-type /> Independence</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Travel</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="travel" data-goal-type /> Travel</label>
+                      <label><input type="checkbox" value="relocation" data-goal-type /> Relocation</label>
+                      <label><input type="checkbox" value="visa" data-goal-type /> Visa</label>
+                      <label><input type="checkbox" value="japan" data-goal-type /> Japan</label>
+                      <label><input type="checkbox" value="culture" data-goal-type /> Culture</label>
+                      <label><input type="checkbox" value="logistics" data-goal-type /> Logistics</label>
+                      <label><input type="checkbox" value="city-life" data-goal-type /> City life</label>
+                      <label><input type="checkbox" value="exchange" data-goal-type /> Exchange</label>
+                      <label><input type="checkbox" value="gap-year" data-goal-type /> Gap year</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Creative / Build</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="creative" data-goal-type /> Creative work</label>
+                      <label><input type="checkbox" value="game" data-goal-type /> Games</label>
+                      <label><input type="checkbox" value="film" data-goal-type /> Film</label>
+                      <label><input type="checkbox" value="writing" data-goal-type /> Writing</label>
+                      <label><input type="checkbox" value="music" data-goal-type /> Music</label>
+                      <label><input type="checkbox" value="art" data-goal-type /> Art</label>
+                      <label><input type="checkbox" value="design" data-goal-type /> Design</label>
+                      <label><input type="checkbox" value="startup" data-goal-type /> Startup</label>
+                      <label><input type="checkbox" value="coding" data-goal-type /> Coding</label>
+                      <label><input type="checkbox" value="competition" data-goal-type /> Competitions</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Tech / Science</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="ai" data-goal-type /> AI / ML</label>
+                      <label><input type="checkbox" value="cybersecurity" data-goal-type /> Cybersecurity</label>
+                      <label><input type="checkbox" value="robotics" data-goal-type /> Robotics</label>
+                      <label><input type="checkbox" value="data-science" data-goal-type /> Data science</label>
+                      <label><input type="checkbox" value="medicine" data-goal-type /> Medicine</label>
+                      <label><input type="checkbox" value="aerospace" data-goal-type /> Aerospace / astronomy</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Sports</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="sport" data-goal-type /> Sport pathway</label>
+                      <label><input type="checkbox" value="student-athlete" data-goal-type /> Student-athlete</label>
+                      <label><input type="checkbox" value="sports-scholarship" data-goal-type /> Sports scholarship</label>
+                      <label><input type="checkbox" value="coaching" data-goal-type /> Coaching</label>
+                      <label><input type="checkbox" value="sports-science" data-goal-type /> Sports science</label>
+                      <label><input type="checkbox" value="sports-management" data-goal-type /> Sports management</label>
+                      <label><input type="checkbox" value="sports-media" data-goal-type /> Sports media</label>
+                      <label><input type="checkbox" value="team-leadership" data-goal-type /> Team leadership</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Life</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="health" data-goal-type /> Health</label>
+                      <label><input type="checkbox" value="fitness" data-goal-type /> Fitness</label>
+                      <label><input type="checkbox" value="nutrition" data-goal-type /> Nutrition</label>
+                      <label><input type="checkbox" value="sleep" data-goal-type /> Sleep</label>
+                      <label><input type="checkbox" value="mental-health" data-goal-type /> Mental health</label>
+                      <label><input type="checkbox" value="time-management" data-goal-type /> Time management</label>
+                      <label><input type="checkbox" value="family-goal" data-goal-type /> Family</label>
+                      <label><input type="checkbox" value="friends" data-goal-type /> Friends</label>
+                      <label><input type="checkbox" value="community" data-goal-type /> Community</label>
+                      <label><input type="checkbox" value="personal-brand" data-goal-type /> Personal brand</label>
+                      <label><input type="checkbox" value="leadership" data-goal-type /> Leadership</label>
+                      <label><input type="checkbox" value="public-speaking" data-goal-type /> Public speaking</label>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>Impact / Wildcards</h3>
+                    <div class="choice-grid dense">
+                      <label><input type="checkbox" value="climate" data-goal-type /> Climate</label>
+                      <label><input type="checkbox" value="social-impact" data-goal-type /> Social impact</label>
+                      <label><input type="checkbox" value="law-policy" data-goal-type /> Law / policy</label>
+                      <label><input type="checkbox" value="founder-creator" data-goal-type /> Founder-creator</label>
+                      <label><input type="checkbox" value="adventure" data-goal-type /> Adventure</label>
+                      <label><input type="checkbox" value="leadership" data-goal-type /> Leadership</label>
+                    </div>
+                  </section>
+                </div>
+              </fieldset>
+              <label>
+                Overarching ideal
+                <textarea id="setupAmbition" rows="5" placeholder="I want a life where school, money, health, family, and meaningful work fit together without burning out."></textarea>
+              </label>
+              <label>
+                Short name for the ideal
+                <input id="setupTarget" type="text" placeholder="Balanced student life, independent creative life, healthy ambitious life..." />
+              </label>
+            </section>
+            <section class="setup-step" data-setup-step="2">
+              <p class="eyebrow">Step 03</p>
+              <h1>What conditions are you working with?</h1>
+              <fieldset class="choice-field">
+                <legend>What should the plan respect?</legend>
+                <div class="choice-grid compact">
+                  <label><input type="checkbox" value="school" data-constraint /> School</label>
+                  <label><input type="checkbox" value="family" data-constraint /> Family</label>
+                  <label><input type="checkbox" value="money" data-constraint /> Money</label>
+                  <label><input type="checkbox" value="work" data-constraint /> Work</label>
+                  <label><input type="checkbox" value="time" data-constraint /> Limited time</label>
+                  <label><input type="checkbox" value="energy" data-constraint /> Energy</label>
+                </div>
+              </fieldset>
+              <div class="profile-grid">
+                <label>
+                  Current stage
+                  <select id="setupStage">
+                    <option>high school</option>
+                    <option>university</option>
+                    <option>early career</option>
+                    <option>career switch</option>
+                    <option>personal project</option>
+                  </select>
+                </label>
+                <label>
+                  Time available
+                  <select id="setupTime">
+                    <option>3-5 hours/week</option>
+                    <option>6-10 hours/week</option>
+                    <option>10-15 hours/week</option>
+                    <option>15+ hours/week</option>
+                  </select>
+                </label>
+                <label>
+                  Pressure
+                  <select id="setupPressure">
+                    <option>low</option>
+                    <option>medium</option>
+                    <option>high</option>
+                  </select>
+                </label>
+                <label>
+                  Horizon
+                  <select id="setupHorizon">
+                    <option>3 months</option>
+                    <option>1 year</option>
+                    <option>3 years</option>
+                    <option>5 years</option>
+                  </select>
+                </label>
+              </div>
+            </section>
+            <div class="setup-actions">
+              <button class="secondary-action" type="button" id="setupBack">Back</button>
+              <button class="primary-action" type="button" id="setupNext">Next</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="workspace-shell is-hidden" id="workspaceShell">
+        <aside class="sidebar">
+          <button class="brand" type="button" data-page="dashboard" aria-label="Vector dashboard">
+          <span class="brand-mark" aria-hidden="true">V</span>
+          <span>Vector</span>
+          </button>
+          <button class="sidebar-pixel" type="button" id="studyModeOpen">
+            <span class="pixel-sticker pixel-cup"></span>
+            <span>focus mode</span>
+          </button>
+          <div class="account-badge">
+            <span id="sidebarEmail">Vector account</span>
+          </div>
+          <nav class="side-nav" aria-label="Primary navigation">
+            <button type="button" data-page="dashboard">Dashboard</button>
+            <button type="button" data-page="todos">To-do</button>
+            <button type="button" data-page="schedule">Schedule</button>
+            <button type="button" data-page="pomodoro">Focus</button>
+            <button type="button" data-page="goals">Goals</button>
+            <button type="button" data-page="opportunities">Opportunities</button>
+            <button type="button" data-page="diary">Diary</button>
+            <button type="button" data-page="settings">Settings</button>
+          </nav>
+          <button class="text-button signout-button" type="button" id="signOut">Sign out</button>
+        </aside>
+
+        <section class="main-panel">
+          <section class="page page-dashboard is-active" data-page-panel="dashboard">
+            <div class="page-heading">
+              <p class="eyebrow">Dashboard</p>
+              <h2>Welcome to Vector.</h2>
+              <p id="dashboardSummary">Your tasks, goals, and reflections live here as one map.</p>
+            </div>
+            <div class="dashboard-grid">
+              <article>
+                <span>Open tasks</span>
+                <strong id="dashboardTasks">0</strong>
+              </article>
+              <article>
+                <span>Goals</span>
+                <strong id="dashboardGoals">0</strong>
+              </article>
+              <article>
+                <span>Opportunities</span>
+                <strong id="dashboardOpportunities">0</strong>
+              </article>
+              <article>
+                <span>Diary entries</span>
+                <strong id="dashboardDiary">0</strong>
+              </article>
+            </div>
+            <div class="dashboard-note">
+              <h3>Current direction</h3>
+              <p id="dashboardAmbition"></p>
+              <button class="secondary-action" type="button" id="regenerateDashboard">Regenerate from account choices</button>
+            </div>
+            <div class="dashboard-map" id="dashboardMap"></div>
+          </section>
+
+      <section class="page" data-page-panel="account">
+        <div class="page-heading">
+          <p class="eyebrow">Setup</p>
+          <h2>Your overarching ideal</h2>
+          <p>Define the life direction Vector is modelling, then choose the goal areas and constraints that should shape every page.</p>
+        </div>
+        <div class="account-strip">
+          <div>
+            <span>Signed in as</span>
+            <strong id="accountName">Serena</strong>
+          </div>
+          <div>
+            <span>Workspace horizon</span>
+            <strong id="accountHorizon">5 years</strong>
+          </div>
+          <button class="secondary-action" type="button" id="resetWorkspace">Reset workspace</button>
+        </div>
+        <form class="profile-grid" id="profileForm">
+          <label>
+            Name
+            <input id="profileName" type="text" placeholder="Serena" />
+          </label>
+          <label>
+            Time available
+            <select id="profileTime">
+              <option>3-5 hours/week</option>
+              <option>6-10 hours/week</option>
+              <option>10-15 hours/week</option>
+              <option>15+ hours/week</option>
+            </select>
+          </label>
+          <label class="wide">
+            Overarching ideal
+            <textarea id="profileAmbition" rows="5" placeholder="I want a life where school, money, health, family, and meaningful work fit together without burning out."></textarea>
+          </label>
+          <fieldset class="choice-field wide">
+            <legend>Goal universe</legend>
+            <div class="goal-checklist">
+              <section>
+                <h3>Education</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="university" data-goal-type /> College</label>
+                  <label><input type="checkbox" value="grades" data-goal-type /> Grades</label>
+                  <label><input type="checkbox" value="exams" data-goal-type /> Exams</label>
+                  <label><input type="checkbox" value="scholarship" data-goal-type /> Scholarships</label>
+                  <label><input type="checkbox" value="study-abroad" data-goal-type /> Study abroad</label>
+                  <label><input type="checkbox" value="grad-school" data-goal-type /> Grad school</label>
+                  <label><input type="checkbox" value="academic-olympiad" data-goal-type /> Olympiads</label>
+                  <label><input type="checkbox" value="reading" data-goal-type /> Reading</label>
+                  <label><input type="checkbox" value="research" data-goal-type /> Research</label>
+                  <label><input type="checkbox" value="language" data-goal-type /> Languages</label>
+                </div>
+              </section>
+              <section>
+                <h3>Applications</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="personal-statement" data-goal-type /> Personal statement</label>
+                  <label><input type="checkbox" value="recommendations" data-goal-type /> Recommendations</label>
+                  <label><input type="checkbox" value="extracurriculars" data-goal-type /> Extracurriculars</label>
+                  <label><input type="checkbox" value="financial-aid" data-goal-type /> Financial aid</label>
+                  <label><input type="checkbox" value="interview" data-goal-type /> Interviews</label>
+                  <label><input type="checkbox" value="resume" data-goal-type /> Resume</label>
+                </div>
+              </section>
+              <section>
+                <h3>Work</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="career" data-goal-type /> Career</label>
+                  <label><input type="checkbox" value="internship" data-goal-type /> Internships</label>
+                  <label><input type="checkbox" value="job" data-goal-type /> Part-time job</label>
+                  <label><input type="checkbox" value="remote" data-goal-type /> Remote work</label>
+                  <label><input type="checkbox" value="networking" data-goal-type /> Networking</label>
+                  <label><input type="checkbox" value="portfolio" data-goal-type /> Portfolio</label>
+                  <label><input type="checkbox" value="freelancing" data-goal-type /> Freelancing</label>
+                  <label><input type="checkbox" value="volunteering" data-goal-type /> Volunteering</label>
+                </div>
+              </section>
+              <section>
+                <h3>Career Fields</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="software-engineering" data-goal-type /> Software engineering</label>
+                  <label><input type="checkbox" value="product-design" data-goal-type /> Product design</label>
+                  <label><input type="checkbox" value="product-management" data-goal-type /> Product management</label>
+                  <label><input type="checkbox" value="data-analyst" data-goal-type /> Data analyst</label>
+                  <label><input type="checkbox" value="ux-research" data-goal-type /> UX research</label>
+                  <label><input type="checkbox" value="consulting" data-goal-type /> Consulting</label>
+                  <label><input type="checkbox" value="finance-career" data-goal-type /> Finance career</label>
+                  <label><input type="checkbox" value="marketing" data-goal-type /> Marketing</label>
+                  <label><input type="checkbox" value="journalism" data-goal-type /> Journalism</label>
+                  <label><input type="checkbox" value="teaching" data-goal-type /> Teaching</label>
+                  <label><input type="checkbox" value="psychology" data-goal-type /> Psychology</label>
+                  <label><input type="checkbox" value="architecture" data-goal-type /> Architecture</label>
+                  <label><input type="checkbox" value="civil-engineering" data-goal-type /> Civil engineering</label>
+                  <label><input type="checkbox" value="biomedical" data-goal-type /> Biomedical</label>
+                  <label><input type="checkbox" value="environmental-science" data-goal-type /> Environmental science</label>
+                  <label><input type="checkbox" value="international-relations" data-goal-type /> International relations</label>
+                  <label><input type="checkbox" value="entrepreneurship" data-goal-type /> Entrepreneurship</label>
+                  <label><input type="checkbox" value="game-studio" data-goal-type /> Game studio</label>
+                </div>
+              </section>
+              <section>
+                <h3>Money</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="finance" data-goal-type /> Finance</label>
+                  <label><input type="checkbox" value="savings" data-goal-type /> Savings</label>
+                  <label><input type="checkbox" value="income" data-goal-type /> Income</label>
+                  <label><input type="checkbox" value="investing" data-goal-type /> Investing</label>
+                  <label><input type="checkbox" value="budget" data-goal-type /> Budgeting</label>
+                  <label><input type="checkbox" value="debt" data-goal-type /> Debt avoidance</label>
+                  <label><input type="checkbox" value="housing" data-goal-type /> Housing</label>
+                  <label><input type="checkbox" value="emergency-fund" data-goal-type /> Emergency fund</label>
+                  <label><input type="checkbox" value="independence" data-goal-type /> Independence</label>
+                </div>
+              </section>
+              <section>
+                <h3>Travel</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="travel" data-goal-type /> Travel</label>
+                  <label><input type="checkbox" value="relocation" data-goal-type /> Relocation</label>
+                  <label><input type="checkbox" value="visa" data-goal-type /> Visa</label>
+                  <label><input type="checkbox" value="japan" data-goal-type /> Japan</label>
+                  <label><input type="checkbox" value="culture" data-goal-type /> Culture</label>
+                  <label><input type="checkbox" value="logistics" data-goal-type /> Logistics</label>
+                  <label><input type="checkbox" value="city-life" data-goal-type /> City life</label>
+                  <label><input type="checkbox" value="exchange" data-goal-type /> Exchange</label>
+                  <label><input type="checkbox" value="gap-year" data-goal-type /> Gap year</label>
+                </div>
+              </section>
+              <section>
+                <h3>Creative / Build</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="creative" data-goal-type /> Creative work</label>
+                  <label><input type="checkbox" value="game" data-goal-type /> Games</label>
+                  <label><input type="checkbox" value="film" data-goal-type /> Film</label>
+                  <label><input type="checkbox" value="writing" data-goal-type /> Writing</label>
+                  <label><input type="checkbox" value="music" data-goal-type /> Music</label>
+                  <label><input type="checkbox" value="art" data-goal-type /> Art</label>
+                  <label><input type="checkbox" value="design" data-goal-type /> Design</label>
+                  <label><input type="checkbox" value="startup" data-goal-type /> Startup</label>
+                  <label><input type="checkbox" value="coding" data-goal-type /> Coding</label>
+                  <label><input type="checkbox" value="competition" data-goal-type /> Competitions</label>
+                </div>
+              </section>
+              <section>
+                <h3>Tech / Science</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="ai" data-goal-type /> AI / ML</label>
+                  <label><input type="checkbox" value="cybersecurity" data-goal-type /> Cybersecurity</label>
+                  <label><input type="checkbox" value="robotics" data-goal-type /> Robotics</label>
+                  <label><input type="checkbox" value="data-science" data-goal-type /> Data science</label>
+                  <label><input type="checkbox" value="medicine" data-goal-type /> Medicine</label>
+                  <label><input type="checkbox" value="aerospace" data-goal-type /> Aerospace / astronomy</label>
+                </div>
+              </section>
+              <section>
+                <h3>Sports</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="sport" data-goal-type /> Sport pathway</label>
+                  <label><input type="checkbox" value="student-athlete" data-goal-type /> Student-athlete</label>
+                  <label><input type="checkbox" value="sports-scholarship" data-goal-type /> Sports scholarship</label>
+                  <label><input type="checkbox" value="coaching" data-goal-type /> Coaching</label>
+                  <label><input type="checkbox" value="sports-science" data-goal-type /> Sports science</label>
+                  <label><input type="checkbox" value="sports-management" data-goal-type /> Sports management</label>
+                  <label><input type="checkbox" value="sports-media" data-goal-type /> Sports media</label>
+                  <label><input type="checkbox" value="team-leadership" data-goal-type /> Team leadership</label>
+                </div>
+              </section>
+              <section>
+                <h3>Life</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="health" data-goal-type /> Health</label>
+                  <label><input type="checkbox" value="fitness" data-goal-type /> Fitness</label>
+                  <label><input type="checkbox" value="nutrition" data-goal-type /> Nutrition</label>
+                  <label><input type="checkbox" value="sleep" data-goal-type /> Sleep</label>
+                  <label><input type="checkbox" value="mental-health" data-goal-type /> Mental health</label>
+                  <label><input type="checkbox" value="time-management" data-goal-type /> Time management</label>
+                  <label><input type="checkbox" value="family-goal" data-goal-type /> Family</label>
+                  <label><input type="checkbox" value="friends" data-goal-type /> Friends</label>
+                  <label><input type="checkbox" value="community" data-goal-type /> Community</label>
+                  <label><input type="checkbox" value="personal-brand" data-goal-type /> Personal brand</label>
+                  <label><input type="checkbox" value="leadership" data-goal-type /> Leadership</label>
+                  <label><input type="checkbox" value="public-speaking" data-goal-type /> Public speaking</label>
+                </div>
+              </section>
+              <section>
+                <h3>Impact / Wildcards</h3>
+                <div class="choice-grid dense">
+                  <label><input type="checkbox" value="climate" data-goal-type /> Climate</label>
+                  <label><input type="checkbox" value="social-impact" data-goal-type /> Social impact</label>
+                  <label><input type="checkbox" value="law-policy" data-goal-type /> Law / policy</label>
+                  <label><input type="checkbox" value="founder-creator" data-goal-type /> Founder-creator</label>
+                  <label><input type="checkbox" value="adventure" data-goal-type /> Adventure</label>
+                  <label><input type="checkbox" value="leadership" data-goal-type /> Leadership</label>
+                </div>
+              </section>
+            </div>
+          </fieldset>
+          <fieldset class="choice-field wide">
+            <legend>Real-life constraints</legend>
+            <div class="choice-grid compact">
+              <label><input type="checkbox" value="school" data-constraint /> School</label>
+              <label><input type="checkbox" value="family" data-constraint /> Family</label>
+              <label><input type="checkbox" value="money" data-constraint /> Money</label>
+              <label><input type="checkbox" value="work" data-constraint /> Work</label>
+              <label><input type="checkbox" value="time" data-constraint /> Limited time</label>
+              <label><input type="checkbox" value="energy" data-constraint /> Energy</label>
+            </div>
+          </fieldset>
+          <label>
+            Short name for the ideal
+            <input id="profileTarget" type="text" placeholder="Balanced student life, independent creative life, healthy ambitious life..." />
+          </label>
+          <label>
+            Current stage
+            <select id="profileStage">
+              <option>high school</option>
+              <option>university</option>
+              <option>early career</option>
+              <option>career switch</option>
+              <option>personal project</option>
+            </select>
+          </label>
+          <label>
+            Current pressure
+            <select id="profilePressure">
+              <option>low</option>
+              <option>medium</option>
+              <option>high</option>
+            </select>
+          </label>
+          <label>
+            Planning horizon
+            <select id="profileHorizon">
+              <option>3 months</option>
+              <option>1 year</option>
+              <option>3 years</option>
+              <option>5 years</option>
+            </select>
+          </label>
+          <button class="primary-action wide" type="submit">Save profile</button>
+        </form>
+      </section>
+
+      <section class="page" data-page-panel="todos">
+        <div class="page-heading">
+          <p class="eyebrow">To-do</p>
+          <h2>Today</h2>
+          <p id="todoContext">Tasks linked to the bigger map.</p>
+        </div>
+        <form class="add-row" id="todoForm">
+          <input id="todoText" type="text" placeholder="Add task" />
+          <select id="todoCategory">
+            <option>Goal work</option>
+            <option>School</option>
+            <option>Family</option>
+            <option>Work</option>
+            <option>Health</option>
+            <option>Admin</option>
+            <option>Other</option>
+          </select>
+          <input id="todoDue" type="date" aria-label="Task date" />
+          <select id="todoGoal"></select>
+          <button class="primary-action" type="submit">Add task</button>
+        </form>
+        <div class="todo-list" id="todoList"></div>
+        <section class="habit-panel">
+          <div class="card-top">
+            <div>
+              <h3>Daily habits</h3>
+              <p>Streaks.</p>
+            </div>
+          </div>
+          <form class="add-row" id="habitForm">
+            <input id="habitText" type="text" placeholder="Add habit" />
+            <select id="habitGoal"></select>
+            <button class="primary-action" type="submit">Add habit</button>
+          </form>
+          <div class="habit-list" id="habitList"></div>
+        </section>
+      </section>
+
+      <section class="page" data-page-panel="schedule">
+        <div class="page-heading">
+          <p class="eyebrow">Daily Schedule</p>
+          <h2>Protect the day.</h2>
+          <p>Plan time blocks that connect directly to your goals, so the day has shape without pretending life is perfectly clean.</p>
+        </div>
+        <form class="schedule-form" id="scheduleForm">
+          <label>
+            Day
+            <input id="scheduleDate" type="date" />
+          </label>
+          <label>
+            Start
+            <input id="scheduleStart" type="time" value="09:00" />
+          </label>
+          <label>
+            End
+            <input id="scheduleEnd" type="time" value="09:45" />
+          </label>
+          <label class="wide">
+            Block
+            <input id="scheduleTitle" type="text" placeholder="e.g. Draft internship email, read chapter, gym, family dinner" />
+          </label>
+          <label>
+            Category
+            <select id="scheduleCategory">
+              <option>Goal work</option>
+              <option>School</option>
+              <option>Family</option>
+              <option>Work</option>
+              <option>Health</option>
+              <option>Admin</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>
+            Feeds into
+            <select id="scheduleGoal"></select>
+          </label>
+          <button class="primary-action" type="submit">Add block</button>
+        </form>
+        <section class="schedule-day">
+          <div class="card-top">
+            <h3>Today’s map</h3>
+            <p id="scheduleSummary">0 planned blocks</p>
+          </div>
+          <div class="schedule-list" id="scheduleList"></div>
+        </section>
+      </section>
+
+      <section class="page" data-page-panel="pomodoro">
+        <div class="page-heading">
+          <p class="eyebrow">Focus Mode</p>
+          <h2>Focus, then let it count.</h2>
+          <p>Run a focused work session and log it back into the goal map, so small blocks become visible progress.</p>
+        </div>
+        <section class="pomodoro-grid">
+          <article class="pomodoro-timer">
+            <span id="pomodoroPhase">Focus session</span>
+            <strong id="pomodoroTime">25:00</strong>
+            <div class="pomodoro-controls">
+              <button class="primary-action" type="button" id="pomodoroStart">Start</button>
+              <button class="secondary-action" type="button" id="pomodoroPause">Pause</button>
+              <button class="secondary-action" type="button" id="pomodoroReset">Reset</button>
+            </div>
+          </article>
+          <form class="pomodoro-settings" id="pomodoroForm">
+            <label class="wide-field">
+              Choose from your plan
+              <select id="pomodoroSource"></select>
+            </label>
+            <label>
+              Task
+              <input id="pomodoroTask" type="text" placeholder="e.g. Draft essay paragraph, review notes, apply to internship" />
+            </label>
+            <label>
+              Feeds into
+              <select id="pomodoroGoal"></select>
+            </label>
+            <label>
+              Focus minutes
+              <input id="pomodoroMinutes" type="number" min="5" max="90" value="25" />
+            </label>
+            <label>
+              Break minutes
+              <input id="pomodoroBreak" type="number" min="1" max="30" value="5" />
+            </label>
+            <label>
+              Cycles
+              <input id="pomodoroCycles" type="number" min="1" max="8" value="1" />
+            </label>
+            <label>
+              Alarm volume
+              <input id="alarmVolume" type="range" min="0" max="100" value="70" />
+            </label>
+            <label>
+              Focus background
+              <select id="focusBackground">
+                <option value="cafe">Cafe street</option>
+                <option value="library">Library desk</option>
+                <option value="sunset">Sunset window</option>
+                <option value="desk">Night desk</option>
+                <option value="morning">Morning cafe</option>
+                <option value="garden">Garden room</option>
+                <option value="paper">Paper planner</option>
+              </select>
+            </label>
+            <button class="primary-action wide" type="button" id="pomodoroLog">Log completed focus</button>
+          </form>
+        </section>
+        <section class="schedule-day">
+          <div class="card-top">
+            <h3>Recent focus</h3>
+            <p>Logged sessions appear in the goal graph.</p>
+          </div>
+          <div class="schedule-list" id="pomodoroSessions"></div>
+        </section>
+      </section>
+
+      <section class="page" data-page-panel="goals">
+        <div class="page-heading gradient-heading">
+          <p class="eyebrow">Goals</p>
+          <h2>Your future map</h2>
+          <p>Your ideal sits at the top. Goals branch from it, and tasks, schedule blocks, focus sessions, and opportunities can be expanded when you need more detail. Drag nodes to rearrange the map, or add edges when life has extra dependencies.</p>
+        </div>
+        <form class="add-row" id="goalForm">
+          <input id="goalTitle" type="text" placeholder="Add a goal, e.g. Strengthen application profile" />
+          <input id="goalOutcome" type="text" placeholder="Outcome, e.g. admissions-ready evidence" />
+          <button class="primary-action" type="submit">Add goal</button>
+        </form>
+        <section class="suggestion-panel">
+          <div class="card-top">
+            <div>
+              <h3>Suggested from your account</h3>
+              <p>Toggle what actually matters. These suggestions update from your saved ambition and specifics.</p>
+            </div>
+            <button class="secondary-action" type="button" id="refreshSuggestions">Refresh suggestions</button>
+          </div>
+          <div class="suggestion-list" id="suggestionList"></div>
+        </section>
+        <div class="goal-flow" id="goalList"></div>
+      </section>
+
+      <section class="page" data-page-panel="opportunities">
+        <div class="page-heading">
+          <p class="eyebrow">Opportunities</p>
+          <h2>Internships, competitions, applications</h2>
+          <p>Track opportunities that can turn goals into external proof: deadlines, competitions, programs, scholarships, and internships.</p>
+        </div>
+        <section class="pathway-panel">
+          <div class="card-top">
+            <div>
+              <h3>Real-world pathway finder</h3>
+              <p>Choose a preset pathway and get a structured set of routes, milestones, and research links.</p>
+            </div>
+            <button class="secondary-action" type="button" id="pathwayApply">Use as goals</button>
+          </div>
+          <div class="pathway-search-row">
+            <select id="pathwayPreset">
+              <option value="politics">Public leadership / Prime Minister</option>
+              <option value="software-engineering">Software engineer</option>
+              <option value="medicine">Doctor / medicine</option>
+              <option value="sport">Professional athlete / sports pathway</option>
+              <option value="creative">Film, games, writing, or design</option>
+              <option value="research">Academic researcher</option>
+              <option value="startup">Startup founder</option>
+              <option value="travel">International relocation / remote work</option>
+            </select>
+            <input id="pathwayRegion" type="text" placeholder="Region, e.g. Australia" />
+            <button class="primary-action" type="button" id="pathwaySearch">Suggest pathway</button>
+          </div>
+          <div class="pathway-results" id="pathwayResults"></div>
+        </section>
+        <form class="add-row" id="opportunityForm">
+          <input id="opportunityTitle" type="text" placeholder="Opportunity name" />
+          <select id="opportunityGoal"></select>
+          <button class="primary-action" type="submit">Add opportunity</button>
+        </form>
+        <div class="opportunity-grid" id="opportunityList"></div>
+      </section>
+
+      <section class="page" data-page-panel="diary">
+        <div class="page-heading">
+          <p class="eyebrow">Diary</p>
+          <h2>Reflection log</h2>
+          <p>Use this as an end-of-day record: what moved, what resisted, and what the future plan needs to learn.</p>
+        </div>
+        <form class="diary-form" id="diaryForm">
+          <textarea id="diaryText" rows="7" placeholder="Today I learned..."></textarea>
+          <button class="primary-action" type="submit">Save entry</button>
+        </form>
+        <div class="diary-list" id="diaryList"></div>
+      </section>
+
+      <section class="page" data-page-panel="settings">
+        <div class="page-heading">
+          <p class="eyebrow">Settings</p>
+          <h2>Workspace preferences</h2>
+          <p>Small controls for long-term use, plus your setup profile when the ideal changes.</p>
+        </div>
+        <section class="settings-callout">
+          <div>
+            <h3>Setup profile</h3>
+            <p>Update your overarching ideal, goal areas, constraints, and planning horizon.</p>
+          </div>
+          <button class="secondary-action" type="button" data-page="account">Open setup</button>
+        </section>
+        <form class="settings-grid" id="settingsForm">
+          <label>
+            Review rhythm
+            <select id="settingsReview">
+              <option>daily</option>
+              <option>weekly</option>
+              <option>fortnightly</option>
+            </select>
+          </label>
+          <label>
+            Default task category
+            <select id="settingsCategory">
+              <option>Goal work</option>
+              <option>School</option>
+              <option>Family</option>
+              <option>Work</option>
+              <option>Health</option>
+              <option>Admin</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>
+            Planning tone
+            <select id="settingsTone">
+              <option>gentle</option>
+              <option>structured</option>
+              <option>ambitious</option>
+            </select>
+          </label>
+          <label>
+            Hugging Face token
+            <input id="settingsHfToken" type="password" placeholder="hf_... optional for open model planning" />
+          </label>
+          <label>
+            Open model
+            <input id="settingsHfModel" type="text" placeholder="Qwen/Qwen2.5-7B-Instruct" />
+          </label>
+          <button class="primary-action wide" type="submit">Save settings</button>
+        </form>
+      </section>
+        </section>
+      </section>
+    </main>
+
+    <section class="study-mode is-hidden" id="studyModeScreen" aria-label="Focus mode">
+      <img class="study-bg" id="studyModeBg" src="assets/study-cafe.svg" alt="" aria-hidden="true" />
+      <div class="study-panel">
+        <button class="study-close" type="button" id="studyModeClose">Exit</button>
+        <button class="study-size-toggle" type="button" id="studyModeSizeToggle" aria-expanded="true">Minimise</button>
+        <p class="eyebrow">Focus mode</p>
+        <span id="studyModePhase">Focus session</span>
+        <strong id="studyModeTime">25:00</strong>
+        <label class="focus-task-link">
+          Connect to task
+          <select id="studyModeSource"></select>
+        </label>
+        <div class="focus-quick-settings">
+          <label>
+            Focus
+            <input id="studyModeMinutes" type="number" min="5" max="90" value="25" />
+          </label>
+          <label>
+            Break
+            <input id="studyModeBreak" type="number" min="1" max="30" value="5" />
+          </label>
+          <label>
+            Cycles
+            <input id="studyModeCycles" type="number" min="1" max="8" value="1" />
+          </label>
+          <label>
+            Volume
+            <input id="studyModeVolume" type="range" min="0" max="100" value="70" />
+          </label>
+        </div>
+        <div class="pomodoro-controls">
+          <button class="primary-action" type="button" id="studyModeStart">Start</button>
+          <button class="secondary-action" type="button" id="studyModePause">Pause</button>
+          <button class="secondary-action" type="button" id="studyModeReset">Reset</button>
+        </div>
+        <button class="focus-log-action" type="button" id="studyModeLog">Log completed focus</button>
+      </div>
+      <div class="focus-background-dock">
+        <span>Background</span>
+        <div class="focus-backgrounds" id="focusBackgroundChoices" aria-label="Focus background choices"></div>
+      </div>
+    </section>
+
+    <script src="app.js"></script>
+  </body>
+</html>
