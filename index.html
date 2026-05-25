@@ -27,15 +27,15 @@
         <div class="auth-card">
           <p class="eyebrow">Login</p>
           <h1>Make your workspace.</h1>
-          <p class="lead">Sign in to shape your Vector workspace around one clear ideal and the real commitments around it.</p>
+          <p class="lead">Create a local profile or return to an existing one. Each username keeps its own password and workspace.</p>
           <form class="auth-form" id="authForm">
             <label>
               Email
-              <input id="authEmail" type="email" placeholder="you@example.com" required />
+              <input id="authEmail" type="text" placeholder="name or email" />
             </label>
             <label>
               Password
-              <input id="authPassword" type="password" placeholder="Create a password" required />
+              <input id="authPassword" type="password" placeholder="Your profile password" />
             </label>
             <button class="primary-action" type="submit">Continue to setup</button>
           </form>
@@ -360,7 +360,7 @@
         </div>
         <div class="account-strip">
           <div>
-            <span>Signed in as</span>
+            <span>Profile name</span>
             <strong id="accountName">Serena</strong>
           </div>
           <div>
@@ -731,13 +731,11 @@
             <label>
               Focus background
               <select id="focusBackground">
-                <option value="cafe">Cafe street</option>
-                <option value="library">Library desk</option>
-                <option value="sunset">Sunset window</option>
-                <option value="desk">Night desk</option>
-                <option value="morning">Morning cafe</option>
-                <option value="garden">Garden room</option>
-                <option value="paper">Paper planner</option>
+                <option value="desk">Desk</option>
+                <option value="forest">Forest</option>
+                <option value="lake">Lake</option>
+                <option value="meadow">Meadow</option>
+                <option value="skyline">Skyline</option>
               </select>
             </label>
             <button class="primary-action wide" type="button" id="pomodoroLog">Log completed focus</button>
@@ -885,10 +883,10 @@
     </main>
 
     <section class="study-mode is-hidden" id="studyModeScreen" aria-label="Focus mode">
-      <img class="study-bg" id="studyModeBg" src="assets/study-cafe.svg" alt="" aria-hidden="true" />
+      <img class="study-bg" id="studyModeBg" src="assets/focus-minimal-desk.png" alt="" aria-hidden="true" />
+      <button class="study-close" type="button" id="studyModeClose">Exit</button>
+      <button class="study-size-toggle" type="button" id="studyModeSizeToggle" aria-expanded="true">Minimise</button>
       <div class="study-panel">
-        <button class="study-close" type="button" id="studyModeClose">Exit</button>
-        <button class="study-size-toggle" type="button" id="studyModeSizeToggle" aria-expanded="true">Minimise</button>
         <p class="eyebrow">Focus mode</p>
         <span id="studyModePhase">Focus session</span>
         <strong id="studyModeTime">25:00</strong>

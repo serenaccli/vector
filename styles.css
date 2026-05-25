@@ -1607,22 +1607,28 @@ button:focus-visible {
 .graph-toolbar {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
-  align-items: end;
+  gap: 16px;
+  align-items: stretch;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 24px;
   background: rgba(255, 250, 241, 0.78);
-  padding: 12px;
+  padding: 18px;
 }
 
 .compact-graph-toolbar {
-  grid-template-columns: 1fr repeat(3, minmax(110px, 0.55fr)) auto auto;
-  align-items: end;
+  grid-template-columns: 1fr;
 }
 
 .graph-toolbar > label,
 .graph-toolbar > button {
   align-self: end;
+}
+
+.graph-toolbar-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .graph-filter-bar {
@@ -1657,6 +1663,34 @@ button:focus-visible {
   accent-color: var(--coffee);
 }
 
+.graph-edge-controls {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(220px, 1.1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.graph-edge-controls label {
+  min-width: 0;
+}
+
+.graph-edge-controls select,
+.graph-edge-controls input {
+  min-width: 0;
+}
+
+.graph-toolbar-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.graph-toolbar-actions button,
+.graph-toolbar-top > button {
+  white-space: nowrap;
+}
+
 .graph-toolbar h3,
 .graph-toolbar p {
   margin-bottom: 0;
@@ -1681,6 +1715,74 @@ button:focus-visible {
   overflow: auto;
   scrollbar-gutter: stable both-edges;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 22px 60px rgba(85, 58, 36, 0.08);
+}
+
+.dream-progress-panel {
+  display: grid;
+  gap: 10px;
+  max-width: 980px;
+  margin: 0 0 14px;
+  border: 1px solid rgba(165, 131, 104, 0.34);
+  border-radius: 18px;
+  background: rgba(255, 253, 247, 0.78);
+  padding: 16px;
+}
+
+.dream-progress-panel > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.dream-progress-panel span,
+.dream-progress-panel p {
+  color: var(--muted);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.dream-progress-panel strong {
+  font-size: 28px;
+}
+
+.dream-progress-panel p {
+  margin: 0;
+}
+
+.dream-progress-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(96, 125, 152, 0.14);
+}
+
+.dream-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), var(--sage));
+}
+
+.page.is-graph-fullscreen {
+  position: fixed;
+  inset: 12px;
+  z-index: 60;
+  display: block;
+  overflow: auto;
+  background: rgba(255, 253, 247, 0.96);
+  padding: 24px;
+}
+
+.page.is-graph-fullscreen .page-heading,
+.page.is-graph-fullscreen #goalForm,
+.page.is-graph-fullscreen .suggestion-panel {
+  display: none;
+}
+
+.page.is-graph-fullscreen .graph-canvas {
+  min-height: calc(100vh - 210px);
 }
 
 .custom-edge-list {
@@ -1776,6 +1878,15 @@ button:focus-visible {
 .graph-node.is-selected {
   border-color: var(--ink);
   box-shadow: 0 0 0 5px rgba(111, 78, 55, 0.12), 0 18px 42px rgba(56, 47, 33, 0.12);
+}
+
+.graph-node.is-done {
+  border-color: rgba(102, 112, 90, 0.5);
+  background: rgba(237, 243, 245, 0.92);
+}
+
+.graph-node.is-done span {
+  color: var(--sage);
 }
 
 .graph-node.is-dragging {
@@ -1936,6 +2047,24 @@ button:focus-visible {
 .graph-detail-panel p {
   color: var(--muted);
   line-height: 1.45;
+}
+
+.graph-note {
+  border-left: 3px solid rgba(96, 125, 152, 0.42);
+  padding-left: 10px;
+}
+
+.graph-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.graph-detail-actions .secondary-action {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 12px;
 }
 
 .graph-detail-stats {
@@ -2198,6 +2327,728 @@ button:focus-visible {
   font-weight: 800;
 }
 
+/* Visual polish pass */
+:root {
+  --bg: #f3eee5;
+  --paper: #fffdf7;
+  --paper-soft: rgba(255, 253, 247, 0.82);
+  --ink: #201b16;
+  --muted: #756b61;
+  --line: #dfd2c0;
+  --line-strong: #a58368;
+  --sage: #66705a;
+  --coffee: #5d4332;
+  --blue: #607d98;
+  --blue-soft: #d9e4eb;
+  --shadow: 0 24px 70px rgba(56, 41, 28, 0.09);
+}
+
+body {
+  background:
+    linear-gradient(rgba(93, 67, 50, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(93, 67, 50, 0.028) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(217, 228, 235, 0.5), transparent 260px),
+    var(--bg);
+  background-size: 40px 40px, 40px 40px, auto, auto;
+}
+
+.app-shell {
+  padding: clamp(14px, 2.2vw, 28px);
+}
+
+.start-copy,
+.page-heading,
+.welcome-copy {
+  position: relative;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+.lead,
+.page-heading p {
+  color: #5f5850;
+}
+
+.brand {
+  width: 100%;
+  min-height: 48px;
+  justify-content: flex-start;
+  border-radius: 18px;
+  padding: 0 8px;
+}
+
+.brand-mark {
+  border: 0;
+  border-radius: 12px;
+  background: #201b16;
+  color: #fffdf7;
+  box-shadow: none;
+}
+
+.sidebar {
+  border-color: rgba(223, 210, 192, 0.72);
+  border-radius: 28px;
+  background: rgba(255, 253, 247, 0.78);
+  box-shadow: 0 20px 60px rgba(56, 41, 28, 0.075);
+}
+
+.sidebar-pixel {
+  min-height: 62px;
+  border-radius: 18px;
+  background: rgba(255, 253, 247, 0.62);
+}
+
+.account-badge {
+  border-color: rgba(223, 210, 192, 0.74);
+  background: rgba(255, 253, 247, 0.54);
+}
+
+.side-nav {
+  gap: 6px;
+}
+
+.side-nav button {
+  min-height: 40px;
+  border-color: transparent;
+  background: transparent;
+  color: #62594f;
+  border-radius: 14px;
+}
+
+.side-nav button:hover {
+  background: rgba(255, 253, 247, 0.68);
+}
+
+.side-nav button.is-selected {
+  border-color: rgba(96, 125, 152, 0.28);
+  background: #201b16;
+  color: #fffdf7;
+  box-shadow: 0 12px 26px rgba(32, 27, 22, 0.16);
+}
+
+.page {
+  border: 1px solid rgba(255, 253, 247, 0.72);
+  border-radius: 30px;
+  background: rgba(255, 253, 247, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+.page-heading {
+  margin-bottom: 24px;
+  padding-bottom: 10px;
+}
+
+.page-heading h2 {
+  letter-spacing: 0;
+}
+
+.eyebrow {
+  color: var(--blue);
+}
+
+.dashboard-grid article,
+.dashboard-note,
+.todo-card,
+.habit-card,
+.schedule-day,
+.schedule-block,
+.empty-day,
+.goal-card,
+.opportunity-card,
+.diary-entry,
+.suggestion-panel,
+.pathway-panel,
+.pathway-route,
+.pathway-links,
+.settings-callout,
+.account-strip > div,
+.pomodoro-timer,
+.pomodoro-settings,
+.focus-session {
+  border-color: rgba(223, 210, 192, 0.78);
+  border-radius: 16px;
+  background: rgba(255, 253, 247, 0.78);
+  box-shadow: 0 14px 42px rgba(56, 41, 28, 0.055);
+}
+
+.dashboard-grid article,
+.dashboard-note {
+  box-shadow: 0 14px 38px rgba(56, 41, 28, 0.06);
+}
+
+.dashboard-grid strong {
+  color: #2a241e;
+}
+
+.dashboard-map,
+.graph-canvas {
+  border-color: rgba(223, 210, 192, 0.8);
+  background:
+    linear-gradient(rgba(96, 125, 152, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 125, 152, 0.045) 1px, transparent 1px),
+    rgba(255, 253, 247, 0.76);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 18px 54px rgba(56, 41, 28, 0.065);
+}
+
+.map-center,
+.map-node,
+.graph-node,
+.flow-node {
+  border-color: rgba(165, 131, 104, 0.48);
+  background: rgba(255, 253, 247, 0.88);
+}
+
+.map-center,
+.graph-node-ideal,
+.ambition-node {
+  background: #edf3f5;
+}
+
+.graph-node-goal,
+.goal-node {
+  background: #fff9ef;
+}
+
+.graph-node-schedule,
+.habit-card.is-done,
+.todo-card.is-future {
+  background: #f4f0e7;
+}
+
+.primary-action,
+.secondary-action,
+.text-button {
+  border-radius: 12px;
+}
+
+.primary-action {
+  border-color: #201b16;
+  background: #201b16;
+  color: #fffdf7;
+  box-shadow: 0 12px 26px rgba(32, 27, 22, 0.14);
+}
+
+.secondary-action {
+  border-color: rgba(165, 131, 104, 0.55);
+  background: rgba(255, 253, 247, 0.66);
+}
+
+.text-button {
+  border-color: rgba(165, 131, 104, 0.38);
+  background: rgba(255, 253, 247, 0.3);
+}
+
+input,
+textarea,
+select {
+  border-color: rgba(165, 131, 104, 0.38);
+  border-radius: 14px;
+  background: rgba(255, 253, 247, 0.9);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+button:focus-visible {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(96, 125, 152, 0.16);
+}
+
+.add-row {
+  align-items: center;
+}
+
+.add-row input[type="date"] {
+  flex: 0 0 154px;
+}
+
+.todo-card,
+.schedule-block,
+.opportunity-card {
+  min-height: 64px;
+}
+
+.todo-card strong,
+.schedule-block strong,
+.opportunity-card strong {
+  line-height: 1.18;
+}
+
+.habit-progress span {
+  border-color: rgba(96, 125, 152, 0.24);
+}
+
+.habit-progress span.is-done {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.pomodoro-timer {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(96, 125, 152, 0.13), transparent 34%),
+    rgba(255, 253, 247, 0.84);
+}
+
+.study-panel {
+  background: rgba(18, 18, 24, 0.34);
+  border-color: rgba(255, 253, 247, 0.28);
+}
+
+.focus-background-dock {
+  border-color: rgba(255, 253, 247, 0.22);
+}
+
+.suggestion-option,
+.graph-filter-bar label,
+.custom-edge-list article,
+.category-node,
+.mini-chain span,
+.feed-chain span,
+.goal-meta span {
+  border-color: rgba(165, 131, 104, 0.42);
+  background: rgba(255, 253, 247, 0.72);
+}
+
+.suggestion-option.is-selected,
+.choice-grid label:has(input:checked),
+.graph-filter-bar label:has(input:checked) {
+  border-color: rgba(96, 125, 152, 0.55);
+  background: #edf3f5;
+}
+
+/* Focus page interaction polish */
+button,
+.choice-grid label,
+.suggestion-option,
+.graph-filter-bar label,
+.focus-bg-choice {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:not(:disabled),
+.choice-grid label,
+.suggestion-option,
+.graph-filter-bar label,
+.focus-bg-choice {
+  position: relative;
+  overflow: hidden;
+}
+
+button:not(:disabled)::after,
+.choice-grid label::after,
+.suggestion-option::after,
+.graph-filter-bar label::after,
+.focus-bg-choice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.34), transparent 78%);
+  opacity: 0;
+  transform: translateX(-120%);
+  transition: opacity 240ms ease, transform 420ms var(--ease-out);
+}
+
+button:not(:disabled):hover::after,
+.choice-grid label:hover::after,
+.suggestion-option:hover::after,
+.graph-filter-bar label:hover::after,
+.focus-bg-choice:hover::after {
+  opacity: 1;
+  transform: translateX(120%);
+}
+
+button:not(:disabled):active,
+.choice-grid label:active,
+.suggestion-option:active,
+.graph-filter-bar label:active,
+.focus-bg-choice:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: 0 8px 18px rgba(32, 27, 22, 0.12);
+}
+
+[data-page-panel="pomodoro"].is-active {
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 247, 0.84), rgba(237, 243, 245, 0.58) 42%, rgba(255, 249, 239, 0.72)),
+    linear-gradient(90deg, rgba(96, 125, 152, 0.08) 1px, transparent 1px),
+    linear-gradient(rgba(93, 67, 50, 0.055) 1px, transparent 1px),
+    rgba(255, 253, 247, 0.52);
+  background-size: auto, 34px 34px, 34px 34px, auto;
+}
+
+[data-page-panel="pomodoro"] .page-heading {
+  max-width: 860px;
+}
+
+.pomodoro-grid {
+  align-items: stretch;
+}
+
+.pomodoro-timer,
+.pomodoro-settings {
+  backdrop-filter: blur(16px);
+}
+
+.pomodoro-timer {
+  min-height: clamp(330px, 48vw, 470px);
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(96, 125, 152, 0.24);
+  background:
+    linear-gradient(155deg, rgba(237, 243, 245, 0.92), rgba(255, 253, 247, 0.78) 48%, rgba(255, 249, 239, 0.92)),
+    linear-gradient(90deg, rgba(96, 125, 152, 0.1) 1px, transparent 1px),
+    linear-gradient(rgba(93, 67, 50, 0.055) 1px, transparent 1px);
+  background-size: auto, 28px 28px, 28px 28px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.76), 0 24px 70px rgba(56, 41, 28, 0.09);
+}
+
+.pomodoro-timer::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border: 1px solid rgba(96, 125, 152, 0.18);
+  border-radius: 28px 28px 16px 28px;
+  background:
+    linear-gradient(120deg, transparent, rgba(255, 253, 247, 0.44), transparent),
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(96, 125, 152, 0.045) 18px 19px);
+  opacity: 0.72;
+}
+
+.pomodoro-timer::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 23%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(93, 67, 50, 0.24), rgba(96, 125, 152, 0.26), transparent);
+}
+
+.pomodoro-timer > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pomodoro-timer strong {
+  color: #1e1b18;
+  text-shadow: 0 14px 34px rgba(96, 125, 152, 0.11);
+}
+
+.pomodoro-timer.is-running strong {
+  animation: timerPulse 2.4s ease-in-out infinite;
+}
+
+.pomodoro-settings {
+  border-color: rgba(165, 131, 104, 0.44);
+  background:
+    linear-gradient(180deg, rgba(255, 253, 247, 0.9), rgba(255, 249, 239, 0.72)),
+    rgba(255, 253, 247, 0.78);
+}
+
+.pomodoro-settings input[type="range"],
+.focus-quick-settings input[type="range"] {
+  accent-color: var(--blue);
+}
+
+.study-mode::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255, 246, 224, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(255, 246, 224, 0.07) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mix-blend-mode: soft-light;
+}
+
+.study-mode::after {
+  background:
+    linear-gradient(180deg, rgba(8, 10, 20, 0.34), rgba(8, 10, 20, 0.18) 42%, rgba(8, 10, 20, 0.56)),
+    linear-gradient(110deg, rgba(96, 125, 152, 0.18), transparent 42%, rgba(93, 67, 50, 0.28));
+}
+
+.study-mode.is-running .study-bg {
+  animation: focusBreath 14s ease-in-out infinite;
+}
+
+.study-panel {
+  border-radius: 22px 22px 12px 22px;
+  background:
+    linear-gradient(155deg, rgba(18, 18, 24, 0.58), rgba(18, 18, 24, 0.28)),
+    rgba(18, 18, 24, 0.34);
+  backdrop-filter: blur(12px) saturate(1.05);
+}
+
+.study-close,
+.study-size-toggle,
+.focus-log-action {
+  transition: transform 220ms var(--ease-out), background 220ms ease, box-shadow 220ms ease;
+}
+
+.study-close:hover,
+.study-size-toggle:hover,
+.focus-log-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes timerPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+@keyframes focusBreath {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: saturate(1.08) contrast(1.04);
+  }
+  50% {
+    transform: scale(1.035);
+    filter: saturate(1.16) contrast(1.07);
+  }
+}
+
+/* Flow and motion layer */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes slowDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(120deg, rgba(255, 250, 241, 0.92), rgba(255, 250, 241, 0.18) 34%, rgba(184, 199, 217, 0.1) 64%, rgba(255, 250, 241, 0.74)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 42%, rgba(111, 78, 55, 0.035));
+  opacity: 0.72;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+
+.page.is-active {
+  animation: floatIn 620ms var(--ease-out) both;
+}
+
+.start-copy,
+.auth-card,
+.setup-card,
+.welcome-grid,
+.dashboard-grid,
+.dashboard-note,
+.dashboard-map,
+.goal-flow,
+.suggestion-panel,
+.pathway-panel,
+.diary-form {
+  animation: floatIn 700ms var(--ease-out) both;
+}
+
+.start-orbit,
+.desk-card,
+.dashboard-map,
+.graph-detail-panel {
+  animation: slowDrift 9s ease-in-out infinite;
+}
+
+.start-orbit,
+.auth-card,
+.setup-card,
+.desk-card,
+.dashboard-map,
+.graph-canvas {
+  border-radius: 42px 42px 24px 42px;
+}
+
+.page {
+  border-radius: 38px 38px 24px 38px;
+}
+
+.dashboard-grid article,
+.dashboard-note,
+.todo-card,
+.habit-card,
+.schedule-day,
+.schedule-block,
+.empty-day,
+.goal-card,
+.opportunity-card,
+.diary-entry,
+.suggestion-panel,
+.pathway-panel,
+.pathway-route,
+.pathway-links,
+.settings-callout,
+.account-strip > div,
+.pomodoro-timer,
+.pomodoro-settings,
+.focus-session {
+  transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out), border-color 260ms ease, background 260ms ease;
+}
+
+.dashboard-grid article:hover,
+.dashboard-note:hover,
+.todo-card:hover,
+.habit-card:hover,
+.schedule-block:hover,
+.opportunity-card:hover,
+.diary-entry:hover,
+.suggestion-panel:hover,
+.pathway-route:hover,
+.pathway-links:hover,
+.focus-session:hover {
+  border-color: rgba(96, 125, 152, 0.44);
+  transform: translateY(-4px);
+  box-shadow: 0 22px 58px rgba(56, 41, 28, 0.095);
+}
+
+.primary-action,
+.secondary-action,
+.text-button,
+.side-nav button,
+.focus-bg-choice,
+.suggestion-option,
+.choice-grid label,
+.graph-filter-bar label {
+  transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), background 240ms ease, border-color 240ms ease, color 240ms ease;
+}
+
+.primary-action:hover,
+.secondary-action:hover,
+.text-button:hover,
+.side-nav button:hover,
+.focus-bg-choice:hover,
+.suggestion-option:hover,
+.choice-grid label:hover,
+.graph-filter-bar label:hover {
+  transform: translateY(-2px);
+}
+
+.side-nav button.is-selected {
+  transform: translateX(4px);
+}
+
+.map-center,
+.map-node,
+.graph-node,
+.flow-node,
+.suggestion-option {
+  border-radius: 26px 26px 14px 26px;
+}
+
+.map-center,
+.graph-node-ideal,
+.ambition-node {
+  border-radius: 44px 44px 22px 44px;
+}
+
+.graph-node-goal,
+.goal-node {
+  border-radius: 32px 32px 18px 32px;
+}
+
+.graph-node-task,
+.graph-node-schedule,
+.graph-node-opportunity {
+  border-radius: 24px 24px 12px 24px;
+}
+
+.graph-node-focus {
+  border-radius: 999px;
+}
+
+.graph-lines path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.graph-lines .custom-edge path {
+  stroke-width: 2;
+}
+
+.graph-node {
+  transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms ease, background 240ms ease;
+}
+
+.graph-node:hover {
+  transform: translateY(-5px) rotate(-0.4deg);
+}
+
+.graph-node.is-dragging {
+  transform: scale(1.035) rotate(0.4deg);
+}
+
+.ambition-node::after,
+.category-row::before,
+.category-row::after,
+.goal-column::before {
+  background: linear-gradient(180deg, rgba(96, 125, 152, 0.18), rgba(93, 67, 50, 0.45), rgba(96, 125, 152, 0.12));
+}
+
+.goal-columns::before {
+  background: linear-gradient(90deg, transparent, rgba(96, 125, 152, 0.42), rgba(93, 67, 50, 0.38), transparent);
+}
+
+.flow-branch {
+  border-left-color: rgba(96, 125, 152, 0.28);
+}
+
+.study-panel {
+  animation: floatIn 520ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 @media (max-width: 980px) {
   .start-screen {
     grid-template-columns: 1fr;
@@ -2274,6 +3125,16 @@ button:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .graph-toolbar-top,
+  .graph-toolbar-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .graph-edge-controls {
+    grid-template-columns: 1fr;
+  }
+
   .graph-filter-bar {
     justify-content: flex-start;
   }
@@ -2344,5 +3205,337 @@ button:focus-visible {
 
   h2 {
     font-size: clamp(36px, 13vw, 52px);
+  }
+}
+
+/* Stability pass: keep the polish, remove jitter-prone continuous motion. */
+button:not(:disabled)::after,
+.choice-grid label::after,
+.suggestion-option::after,
+.graph-filter-bar label::after,
+.focus-bg-choice::after {
+  display: none;
+}
+
+.start-orbit,
+.desk-card,
+.dashboard-map,
+.graph-detail-panel,
+.study-mode.is-running .study-bg {
+  animation: none;
+}
+
+.page.is-active,
+.start-copy,
+.auth-card,
+.setup-card,
+.welcome-grid,
+.dashboard-grid,
+.dashboard-note,
+.dashboard-map,
+.goal-flow,
+.suggestion-panel,
+.pathway-panel,
+.diary-form,
+.study-panel {
+  animation-name: pageIn;
+  animation-duration: 280ms;
+  animation-timing-function: ease;
+}
+
+.dashboard-grid article:hover,
+.dashboard-note:hover,
+.todo-card:hover,
+.habit-card:hover,
+.schedule-block:hover,
+.opportunity-card:hover,
+.diary-entry:hover,
+.suggestion-panel:hover,
+.pathway-route:hover,
+.pathway-links:hover,
+.focus-session:hover,
+.graph-node:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 980px) {
+  .side-nav button.is-selected {
+    transform: none;
+  }
+}
+
+/* Minimal photo-based focus mode */
+.study-mode {
+  background: #141414;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.study-bg {
+  image-rendering: auto;
+  filter: none;
+  object-fit: cover;
+  transform: none;
+}
+
+.study-mode::before {
+  display: none;
+}
+
+.study-mode::after {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.study-panel {
+  width: min(700px, calc(100vw - 40px));
+  min-height: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: center;
+  justify-items: stretch;
+  gap: 18px;
+  border: 1px solid rgba(255, 250, 240, 0.3);
+  border-radius: 28px;
+  background: rgba(10, 10, 10, 0.12);
+  box-shadow: none;
+  color: #fffaf0;
+  padding: clamp(28px, 5vw, 54px);
+  text-align: center;
+  backdrop-filter: blur(2px);
+}
+
+.study-panel .eyebrow {
+  margin: 0;
+  color: rgba(255, 250, 240, 0.78);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+}
+
+.study-panel span {
+  color: rgba(255, 250, 240, 0.86);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.study-panel strong {
+  margin: 2px 0 4px;
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  font-size: clamp(82px, 15vw, 160px);
+  line-height: 0.86;
+  letter-spacing: 0;
+  text-shadow: 0 10px 34px rgba(0, 0, 0, 0.38);
+}
+
+.study-close,
+.study-size-toggle {
+  position: fixed;
+  top: 22px;
+  z-index: 4;
+  width: fit-content !important;
+  min-width: 0;
+  max-width: calc(50vw - 28px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border: 1px solid rgba(255, 250, 240, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.24);
+  color: rgba(255, 250, 240, 0.9);
+  padding: 0 16px;
+  backdrop-filter: blur(10px);
+}
+
+.study-close {
+  top: auto !important;
+  right: auto !important;
+  bottom: 22px;
+  left: 22px !important;
+}
+
+.study-size-toggle {
+  right: auto !important;
+  left: 22px;
+}
+
+.focus-task-link,
+.focus-quick-settings {
+  width: min(520px, 100%);
+  justify-self: center;
+}
+
+.focus-task-link {
+  gap: 8px;
+  color: rgba(255, 250, 240, 0.82);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.focus-task-link select,
+.focus-quick-settings input,
+.focus-log-action {
+  border: 1px solid rgba(255, 250, 240, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 250, 240, 0.9);
+  color: #1f1b18;
+  box-shadow: none;
+}
+
+.focus-quick-settings {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.focus-quick-settings label {
+  gap: 7px;
+  color: rgba(255, 250, 240, 0.82);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.study-panel .pomodoro-controls {
+  gap: 10px;
+}
+
+.study-panel .primary-action,
+.study-panel .secondary-action,
+.focus-log-action {
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.study-panel .primary-action {
+  border-color: rgba(31, 27, 24, 0.92);
+  background: rgba(31, 27, 24, 0.94);
+}
+
+.study-panel .secondary-action {
+  border-color: rgba(255, 250, 240, 0.24);
+  background: rgba(255, 250, 240, 0.88);
+  color: #1f1b18;
+}
+
+.focus-log-action {
+  justify-self: center;
+  background: rgba(255, 250, 240, 0.72);
+  color: rgba(31, 27, 24, 0.78);
+}
+
+.focus-background-dock {
+  bottom: 18px;
+  width: auto;
+  max-width: calc(100vw - 32px);
+  border: 0;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.24);
+  box-shadow: none;
+  padding: 8px;
+  backdrop-filter: blur(12px);
+}
+
+.focus-background-dock > span {
+  display: none;
+}
+
+.focus-background-dock .focus-backgrounds {
+  flex: 0 1 auto;
+  gap: 6px;
+}
+
+.focus-bg-choice {
+  min-height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 250, 240, 0.82);
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.focus-bg-choice.is-selected {
+  background: rgba(255, 250, 240, 0.9);
+  color: #1f1b18;
+}
+
+.study-mode.is-minimized .study-panel {
+  width: min(380px, calc(100vw - 40px));
+  border-color: transparent;
+  background: transparent;
+  padding: 28px;
+  backdrop-filter: none;
+}
+
+.study-mode.is-minimized .study-panel strong {
+  font-size: clamp(52px, 14vw, 76px);
+}
+
+@media (max-width: 640px) {
+  .study-panel {
+    width: min(100%, calc(100vw - 24px));
+    gap: 14px;
+    padding: 24px 12px;
+  }
+
+  .study-panel strong {
+    font-size: clamp(72px, 24vw, 110px);
+  }
+
+  .focus-quick-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .study-close,
+  .study-size-toggle {
+    top: 12px;
+    min-height: 34px;
+    padding: 0 12px;
+  }
+
+  .study-close {
+    right: auto !important;
+    bottom: 12px;
+    left: 12px !important;
+  }
+
+  .study-size-toggle {
+    left: 12px;
+  }
+}
+
+/* Keep Focus Mode exit pinned to the viewport bottom-left. */
+#studyModeClose {
+  position: fixed !important;
+  inset: auto auto 22px 22px !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 44px) !important;
+  justify-self: auto !important;
+  align-self: auto !important;
+  transform: none !important;
+}
+
+#studyModeSizeToggle {
+  position: fixed !important;
+  inset: auto 22px 22px auto !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 44px) !important;
+  justify-self: auto !important;
+  align-self: auto !important;
+  transform: none !important;
+}
+
+@media (max-width: 640px) {
+  #studyModeClose {
+    inset: auto auto 12px 12px !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  #studyModeSizeToggle {
+    inset: auto 12px 12px auto !important;
+    max-width: calc(100vw - 24px) !important;
   }
 }

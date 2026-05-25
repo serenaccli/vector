@@ -1,9 +1,13 @@
 const storageKey = "vector-planner-state";
+const usersKey = "vector-planner-users";
+const currentUserKey = "vector-planner-current-user";
+const userStatePrefix = `${storageKey}:user:`;
 
 const defaultState = {
   auth: {
     signedIn: false,
-    email: ""
+    email: "",
+    setupComplete: false
   },
   profile: {
     name: "Serena",
@@ -22,7 +26,7 @@ const defaultState = {
     tone: "gentle",
     hfToken: "",
     hfModel: "Qwen/Qwen2.5-7B-Instruct",
-    focusBackground: "cafe",
+    focusBackground: "desk",
     alarmVolume: 70
   },
   goals: [
@@ -51,23 +55,22 @@ const defaultState = {
   nodePositions: {},
   customEdges: [],
   graphFilters: {
-    tasks: false,
-    schedule: false,
+    tasks: true,
+    schedule: true,
     focus: false,
     opportunities: false
   },
+  graphDefaultsVersion: 2,
   selectedGraphNode: "ideal",
   layoutVersion: 7
 };
 
 const focusBackgrounds = [
-  { id: "cafe", label: "Cafe", src: "assets/study-cafe.svg" },
-  { id: "library", label: "Library", src: "assets/focus-library.svg" },
-  { id: "sunset", label: "Sunset", src: "assets/focus-sunset.svg" },
-  { id: "desk", label: "Desk", src: "assets/focus-desk.svg" },
-  { id: "morning", label: "Morning", src: "assets/focus-morning.svg" },
-  { id: "garden", label: "Garden", src: "assets/focus-garden.svg" },
-  { id: "paper", label: "Paper", src: "assets/focus-paper.svg" }
+  { id: "desk", label: "Desk", src: "assets/focus-minimal-desk.png", fallback: "assets/focus-paper.svg" },
+  { id: "forest", label: "Forest", src: "assets/forest.png", fallback: "assets/focus-minimal-desk.png" },
+  { id: "lake", label: "Lake", src: "assets/lake.jpg", fallback: "assets/focus-minimal-desk.png" },
+  { id: "meadow", label: "Meadow", src: "assets/meadow.jpg", fallback: "assets/focus-minimal-desk.png" },
+  { id: "skyline", label: "Skyline", src: "assets/skyline.png", fallback: "assets/focus-minimal-desk.png" }
 ];
 
 const goalTypeBlueprints = {
@@ -289,6 +292,7 @@ let pomodoroCycle = 1;
 let pomodoroEndsAt = 0;
 let pomodoroCompletedFocusCount = 0;
 let alarmAudioContext = null;
+let clickSoundLastPlayed = 0;
 let editingScheduleId = "";
 
 const pageButtons = [...document.querySelectorAll("[data-page]")];
@@ -410,32 +414,98 @@ const settingsTone = document.querySelector("#settingsTone");
 const settingsHfToken = document.querySelector("#settingsHfToken");
 const settingsHfModel = document.querySelector("#settingsHfModel");
 
-function loadState() {
+function readStoredJson(key) {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (!saved) return seedState(defaultState);
-    return {
-      ...seedState(defaultState),
-      ...saved,
-      auth: { ...defaultState.auth, ...saved.auth },
-      profile: {
-        ...defaultState.profile,
-        ...saved.profile,
-        goalTypes: saved.profile?.goalTypes || inferGoalTypes(saved.profile || defaultState.profile),
-        constraints: saved.profile?.constraints || []
-      },
-      settings: { ...defaultState.settings, ...saved.settings },
-      habits: saved.habits || [],
-      schedule: saved.schedule || [],
-      focusSessions: saved.focusSessions || [],
-      nodePositions: saved.layoutVersion === defaultState.layoutVersion ? saved.nodePositions || {} : {},
-      customEdges: saved.customEdges || [],
-      graphFilters: saved.layoutVersion === defaultState.layoutVersion ? { ...defaultState.graphFilters, ...saved.graphFilters } : { ...defaultState.graphFilters },
-      selectedGraphNode: saved.selectedGraphNode === "root" || saved.selectedGraphNode?.startsWith?.("life-") ? "ideal" : saved.selectedGraphNode || "ideal"
-    };
+    return JSON.parse(localStorage.getItem(key));
   } catch {
-    return seedState(defaultState);
+    return null;
   }
+}
+
+function normalizeUserId(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function userStateKey(userId) {
+  return `${userStatePrefix}${userId}`;
+}
+
+function loadUsers() {
+  const users = readStoredJson(usersKey);
+  return users && typeof users === "object" ? users : {};
+}
+
+function saveUsers(users) {
+  localStorage.setItem(usersKey, JSON.stringify(users));
+}
+
+function passwordHash(userId, password) {
+  const value = `${userId}:${password}`;
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value.charCodeAt(index);
+    h1 = Math.imul(h1 ^ char, 2654435761);
+    h2 = Math.imul(h2 ^ char, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return `${(h2 >>> 0).toString(16).padStart(8, "0")}${(h1 >>> 0).toString(16).padStart(8, "0")}`;
+}
+
+function hydrateState(saved = {}) {
+  return {
+    ...seedState(defaultState),
+    ...saved,
+    auth: {
+      ...defaultState.auth,
+      ...saved.auth,
+      setupComplete: saved.auth?.setupComplete ?? false
+    },
+    profile: {
+      ...defaultState.profile,
+      ...saved.profile,
+      goalTypes: saved.profile?.goalTypes || inferGoalTypes(saved.profile || defaultState.profile),
+      constraints: saved.profile?.constraints || []
+    },
+    settings: { ...defaultState.settings, ...saved.settings },
+    habits: saved.habits || [],
+    schedule: saved.schedule || [],
+    focusSessions: saved.focusSessions || [],
+    nodePositions: saved.layoutVersion === defaultState.layoutVersion ? saved.nodePositions || {} : {},
+    customEdges: saved.customEdges || [],
+    graphFilters: saved.layoutVersion === defaultState.layoutVersion ? { ...defaultState.graphFilters, ...saved.graphFilters } : { ...defaultState.graphFilters },
+    graphDefaultsVersion: saved.graphDefaultsVersion ?? 0,
+    selectedGraphNode: saved.selectedGraphNode === "root" || saved.selectedGraphNode?.startsWith?.("life-") ? "ideal" : saved.selectedGraphNode || "ideal"
+  };
+}
+
+function stateForUser(userId, label = userId) {
+  const saved = readStoredJson(userStateKey(userId));
+  const userState = saved ? hydrateState(saved) : seedState(defaultState);
+  userState.auth = {
+    ...defaultState.auth,
+    ...userState.auth,
+    signedIn: true,
+    email: label,
+    setupComplete: saved ? Boolean(userState.auth.setupComplete) : false
+  };
+  return userState;
+}
+
+function signedOutState() {
+  const publicState = hydrateState(readStoredJson(storageKey) || {});
+  publicState.auth = { ...defaultState.auth };
+  return publicState;
+}
+
+function loadState() {
+  const currentUser = normalizeUserId(localStorage.getItem(currentUserKey));
+  if (currentUser) {
+    const users = loadUsers();
+    return stateForUser(currentUser, users[currentUser]?.label || currentUser);
+  }
+  return signedOutState();
 }
 
 function inferGoalTypes(profile) {
@@ -485,7 +555,13 @@ function seedState(base) {
 }
 
 function saveState() {
-  localStorage.setItem(storageKey, JSON.stringify(state));
+  const userId = normalizeUserId(state.auth.email);
+  if (state.auth.signedIn && userId) {
+    localStorage.setItem(userStateKey(userId), JSON.stringify(state));
+    localStorage.setItem(currentUserKey, userId);
+    return;
+  }
+  localStorage.setItem(storageKey, JSON.stringify({ ...state, auth: { ...defaultState.auth } }));
 }
 
 function normalizeState() {
@@ -505,11 +581,22 @@ function normalizeState() {
     habit.streak = habitStreak(habit);
   });
   if (!state.focusSessions) state.focusSessions = [];
+  state.goals.forEach((goal) => {
+    goal.done = Boolean(goal.done);
+    if (!("note" in goal)) goal.note = "";
+  });
+  state.todos.forEach((todo) => {
+    if (!("note" in todo)) todo.note = "";
+  });
   if (!focusBackgrounds.some((background) => background.id === state.settings.focusBackground)) {
-    state.settings.focusBackground = "cafe";
+    state.settings.focusBackground = "desk";
   }
   state.settings.alarmVolume = Math.max(0, Math.min(100, Number(state.settings.alarmVolume ?? 70)));
   state.graphFilters = { ...defaultState.graphFilters, ...state.graphFilters };
+  if ((state.graphDefaultsVersion || 0) < defaultState.graphDefaultsVersion) {
+    state.graphFilters = { ...state.graphFilters, tasks: true, schedule: true };
+    state.graphDefaultsVersion = defaultState.graphDefaultsVersion;
+  }
   if (!state.selectedGraphNode || state.selectedGraphNode === "root" || state.selectedGraphNode.startsWith?.("life-")) state.selectedGraphNode = "ideal";
   state.layoutVersion = defaultState.layoutVersion;
   scrubUnprovidedSpecifics();
@@ -586,16 +673,43 @@ function setPage(name) {
 
 function renderShell() {
   startScreen.classList.toggle("is-hidden", state.auth.signedIn);
-  if (state.auth.signedIn) {
-    authScreen.classList.add("is-hidden");
-    setupScreen.classList.add("is-hidden");
-  }
-  workspaceShell.classList.toggle("is-hidden", !state.auth.signedIn);
+  authScreen.classList.add("is-hidden");
+  setupScreen.classList.toggle("is-hidden", !state.auth.signedIn || state.auth.setupComplete);
+  workspaceShell.classList.toggle("is-hidden", !state.auth.signedIn || !state.auth.setupComplete);
   sidebarEmail.textContent = state.auth.email || "Vector account";
+}
+
+function showAuthScreen() {
+  startScreen.classList.add("is-hidden");
+  workspaceShell.classList.add("is-hidden");
+  setupScreen.classList.add("is-hidden");
+  authScreen.classList.remove("is-hidden");
+  authEmail.value = state.auth.email && state.auth.email !== "Vector account" ? state.auth.email : "";
+  authPassword.value = "";
+  authEmail.focus();
 }
 
 function goalById(id) {
   return state.goals.find((goal) => goal.id === id) || state.goals[0];
+}
+
+function dreamProgress() {
+  const completedGoals = state.goals.filter((goal) => goal.done).length;
+  const goalScore = state.goals.length ? completedGoals / state.goals.length : 0;
+  const completedTasks = state.todos.filter((todo) => todo.done).length;
+  const taskScore = state.todos.length ? completedTasks / state.todos.length : 0;
+  const percent = Math.round((goalScore * 0.65 + taskScore * 0.35) * 100);
+  return { percent, completedGoals, totalGoals: state.goals.length, completedTasks, totalTasks: state.todos.length };
+}
+
+function graphEntityForNode(id) {
+  if (id === "ideal") return { type: "ideal", item: state.profile };
+  if (id.startsWith("goal-")) return { type: "goal", item: state.goals.find((goal) => goal.id === id.slice(5)) };
+  if (id.startsWith("todo-")) return { type: "task", item: state.todos.find((todo) => todo.id === id.slice(5)) };
+  if (id.startsWith("schedule-")) return { type: "schedule", item: state.schedule.find((block) => block.id === id.slice(9)) };
+  if (id.startsWith("focus-")) return { type: "focus", item: state.focusSessions.find((session) => session.id === id.slice(6)) };
+  if (id.startsWith("opportunity-")) return { type: "opportunity", item: state.opportunities.find((opportunity) => opportunity.id === id.slice(12)) };
+  return { type: "", item: null };
 }
 
 function renderGoalOptions() {
@@ -622,7 +736,7 @@ function renderProfile() {
   settingsTone.value = state.settings.tone;
   settingsHfToken.value = state.settings.hfToken || "";
   settingsHfModel.value = state.settings.hfModel || "Qwen/Qwen2.5-7B-Instruct";
-  focusBackground.value = state.settings.focusBackground || "cafe";
+  focusBackground.value = state.settings.focusBackground || "desk";
   alarmVolume.value = state.settings.alarmVolume ?? 70;
   studyModeVolume.value = state.settings.alarmVolume ?? 70;
   todoCategory.value = state.settings.defaultCategory;
@@ -635,6 +749,9 @@ function renderProfile() {
 
 function renderFocusBackground() {
   const selected = focusBackgrounds.find((background) => background.id === state.settings.focusBackground) || focusBackgrounds[0];
+  studyModeBg.onerror = () => {
+    if (selected.fallback && studyModeBg.src !== selected.fallback) studyModeBg.src = selected.fallback;
+  };
   studyModeBg.src = selected.src;
   focusBackground.value = selected.id;
   focusBackgroundChoices.innerHTML = focusBackgrounds
@@ -917,6 +1034,8 @@ function renderPomodoro() {
   studyModeSizeToggle.setAttribute("aria-expanded", focusPanelMinimized ? "false" : "true");
   pomodoroLog.disabled = pomodoroCompletedFocusCount === 0;
   studyModeLog.disabled = pomodoroCompletedFocusCount === 0;
+  document.querySelector(".pomodoro-timer")?.classList.toggle("is-running", Boolean(pomodoroTimer));
+  studyModeScreen.classList.toggle("is-running", Boolean(pomodoroTimer));
   pomodoroLog.textContent = pomodoroCompletedFocusCount
     ? `Log ${pomodoroCompletedFocusCount} completed focus${pomodoroCompletedFocusCount === 1 ? "" : "es"}`
     : "Log completed focus";
@@ -1036,6 +1155,33 @@ function playPomodoroAlarm() {
   });
 }
 
+function playUiClickSound() {
+  const nowMs = Date.now();
+  if (nowMs - clickSoundLastPlayed < 45) return;
+  clickSoundLastPlayed = nowMs;
+  try {
+    const context = getAlarmAudioContext();
+    if (!context) return;
+    const now = context.currentTime;
+    const volume = Math.max(0, Math.min(1, Number(state.settings.alarmVolume ?? 70) / 100));
+    if (volume <= 0) return;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(520, now);
+    oscillator.frequency.exponentialRampToValueAtTime(760, now + 0.035);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.05 * volume), now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.065);
+  } catch (error) {
+    // Audio feedback should never block the actual click.
+  }
+}
+
 function graphNodeSize(type) {
   return ({
     ideal: { width: 300, height: 120 },
@@ -1067,6 +1213,21 @@ function graphNodePosition(id, index, type) {
   return state.nodePositions[id];
 }
 
+function graphTaskItems() {
+  return state.todos
+    .slice()
+    .sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return todoSortValue(a).localeCompare(todoSortValue(b));
+    });
+}
+
+function graphScheduleItems() {
+  return state.schedule
+    .slice()
+    .sort((a, b) => `${a.date || ""} ${a.start || ""}`.localeCompare(`${b.date || ""} ${b.start || ""}`));
+}
+
 function graphNodesAndEdges() {
   const filters = { ...defaultState.graphFilters, ...state.graphFilters };
   const nodes = [{
@@ -1079,22 +1240,22 @@ function graphNodesAndEdges() {
   const edges = [];
   state.goals.forEach((goal, index) => {
     const id = `goal-${goal.id}`;
-    nodes.push({ id, type: "goal", layoutIndex: index, label: goal.title, detail: goal.outcome });
-    edges.push({ id: `edge-ideal-${goal.id}`, from: "ideal", to: id, label: "supports" });
+    nodes.push({ id, type: "goal", layoutIndex: index, label: goal.title, detail: goal.done ? `Completed · ${goal.outcome}` : goal.outcome, done: goal.done, note: goal.note || "" });
+    edges.push({ id: `edge-ideal-${goal.id}`, from: "ideal", to: id, label: goal.done ? "achieved" : "supports" });
   });
   if (filters.tasks) {
-    state.todos.slice(0, 8).forEach((todo, index) => {
+    graphTaskItems().forEach((todo, index) => {
       const id = `todo-${todo.id}`;
       const goal = goalById(todo.goalId);
-      nodes.push({ id, type: "task", layoutIndex: index, label: todo.text, detail: todo.category || "Task" });
+      nodes.push({ id, type: "task", layoutIndex: index, label: todo.text, detail: `${todo.done ? "Done" : "Open"} · ${todo.category || "Task"}`, done: todo.done, note: todo.note || "" });
       if (goal) edges.push({ id: `edge-todo-${todo.id}`, from: id, to: `goal-${goal.id}`, label: "feeds" });
     });
   }
   if (filters.schedule) {
-    state.schedule.slice(0, 6).forEach((block, index) => {
+    graphScheduleItems().forEach((block, index) => {
       const id = `schedule-${block.id}`;
       const goal = goalById(block.goalId);
-      nodes.push({ id, type: "schedule", layoutIndex: index, label: block.title, detail: `${block.start}-${block.end} · ${block.category}` });
+      nodes.push({ id, type: "schedule", layoutIndex: index, label: block.title, detail: `${block.date || "Any day"} · ${block.start}-${block.end} · ${block.category}` });
       if (goal) edges.push({ id: `edge-schedule-${block.id}`, from: id, to: `goal-${goal.id}`, label: "protects" });
     });
   }
@@ -1126,34 +1287,62 @@ function renderGoals() {
   const { nodes, edges } = graphNodesAndEdges();
   if (!nodes.some((node) => node.id === state.selectedGraphNode)) state.selectedGraphNode = "ideal";
   const selectedNode = nodes.find((node) => node.id === state.selectedGraphNode) || nodes[0];
+  const selectedEntity = graphEntityForNode(selectedNode.id);
+  const selectedNote = selectedNode.note || "";
+  const progress = dreamProgress();
   const incoming = edges.filter((edge) => edge.to === selectedNode.id).length;
   const outgoing = edges.filter((edge) => edge.from === selectedNode.id).length;
   const nodeOptions = nodes.map((node) => `<option value="${node.id}">${escapeHtml(node.label)}</option>`).join("");
   const filters = { ...defaultState.graphFilters, ...state.graphFilters };
+  const graphFullscreen = document.querySelector("[data-page-panel='goals']")?.classList.contains("is-graph-fullscreen");
   const visibleNodeIds = new Set(nodes.map((node) => node.id));
   const visibleCustomEdges = state.customEdges.filter((edge) => visibleNodeIds.has(edge.from) && visibleNodeIds.has(edge.to));
+  const graphHeight = Math.max(
+    1040,
+    ...nodes.map((node, index) => {
+      const position = graphNodePosition(node.id, node.layoutIndex ?? index, node.type);
+      return position.y + graphNodeSize(node.type).height + 180;
+    })
+  );
   goalList.innerHTML = `
-    <section class="graph-toolbar compact-graph-toolbar">
-      <div class="graph-filter-bar">
-        <label><input type="checkbox" data-graph-filter="tasks" ${filters.tasks ? "checked" : ""} /> Tasks</label>
-        <label><input type="checkbox" data-graph-filter="schedule" ${filters.schedule ? "checked" : ""} /> Schedule</label>
-        <label><input type="checkbox" data-graph-filter="focus" ${filters.focus ? "checked" : ""} /> Focus</label>
-        <label><input type="checkbox" data-graph-filter="opportunities" ${filters.opportunities ? "checked" : ""} /> Opportunities</label>
+    <section class="dream-progress-panel">
+      <div>
+        <span>Dream progress</span>
+        <strong>${progress.percent}%</strong>
       </div>
-      <label>
-        From
-        <select id="graphEdgeFrom">${nodeOptions}</select>
-      </label>
-      <label>
-        To
-        <select id="graphEdgeTo">${nodeOptions}</select>
-      </label>
-      <label>
-        Connection note
-        <input id="graphEdgeLabel" type="text" placeholder="optional note for your list" />
-      </label>
-      <button class="primary-action" type="button" data-add-edge>Add edge</button>
-      <button class="secondary-action" type="button" data-reset-graph>Reset layout</button>
+      <div class="dream-progress-track" aria-label="Dream progress">
+        <span style="width:${progress.percent}%"></span>
+      </div>
+      <p>${progress.completedGoals}/${progress.totalGoals} goals completed · ${progress.completedTasks}/${progress.totalTasks} tasks done</p>
+    </section>
+    <section class="graph-toolbar compact-graph-toolbar">
+      <div class="graph-toolbar-top">
+        <div class="graph-filter-bar">
+          <label><input type="checkbox" data-graph-filter="tasks" ${filters.tasks ? "checked" : ""} /> Tasks</label>
+          <label><input type="checkbox" data-graph-filter="schedule" ${filters.schedule ? "checked" : ""} /> Schedule</label>
+          <label><input type="checkbox" data-graph-filter="focus" ${filters.focus ? "checked" : ""} /> Focus</label>
+          <label><input type="checkbox" data-graph-filter="opportunities" ${filters.opportunities ? "checked" : ""} /> Opportunities</label>
+        </div>
+        <button class="secondary-action" type="button" data-toggle-graph-fullscreen>${graphFullscreen ? "Exit full screen" : "Full screen"}</button>
+      </div>
+      <div class="graph-edge-controls">
+        <label>
+          From
+          <select id="graphEdgeFrom">${nodeOptions}</select>
+        </label>
+        <label>
+          To
+          <select id="graphEdgeTo">${nodeOptions}</select>
+        </label>
+        <label>
+          Connection note
+          <input id="graphEdgeLabel" type="text" placeholder="optional note" />
+        </label>
+        <div class="graph-toolbar-actions">
+          <button class="primary-action" type="button" data-add-edge>Add edge</button>
+          <button class="secondary-action" type="button" data-reset-graph>Reset layout</button>
+        </div>
+      </div>
     </section>
     ${
       visibleCustomEdges.length
@@ -1172,8 +1361,8 @@ function renderGoals() {
           </section>`
         : ""
     }
-    <section class="graph-canvas" id="graphCanvas">
-      <svg class="graph-lines" viewBox="0 0 1120 1040" preserveAspectRatio="none" aria-hidden="true">
+    <section class="graph-canvas" id="graphCanvas" style="min-height:${graphHeight}px;">
+      <svg class="graph-lines" viewBox="0 0 1120 ${graphHeight}" preserveAspectRatio="none" aria-hidden="true" style="height:${graphHeight}px;">
         <defs>
           <marker id="edgeArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
             <path d="M0,0 L8,4 L0,8 Z"></path>
@@ -1203,17 +1392,19 @@ function renderGoals() {
         const position = graphNodePosition(node.id, node.layoutIndex ?? index, node.type);
         const compactNode = node.type === "task" || node.type === "schedule";
         const typeLabel = node.type === "ideal" ? "ideal" : node.type;
+        const nodeTitle = compactNode ? node.label : node.label;
+        const nodeDetail = compactNode ? node.detail : node.detail;
         return `
           <article
-            class="graph-node graph-node-${node.type} ${state.selectedGraphNode === node.id ? "is-selected" : ""}"
+            class="graph-node graph-node-${node.type} ${node.done ? "is-done" : ""} ${state.selectedGraphNode === node.id ? "is-selected" : ""}"
             data-graph-node="${node.id}"
             aria-label="${escapeHtml(node.label)}"
             title="${escapeHtml(node.label)}"
             style="left:${position.x}px; top:${position.y}px;"
           >
-            <span>${escapeHtml(typeLabel)}</span>
-            <strong>${escapeHtml(compactNode ? (node.type === "task" ? "Task" : "Schedule block") : node.label)}</strong>
-            <p>${escapeHtml(compactNode ? "Click to expand" : node.detail)}</p>
+            <span>${escapeHtml(node.done ? `${typeLabel} · done` : typeLabel)}</span>
+            <strong>${escapeHtml(nodeTitle)}</strong>
+            <p>${escapeHtml(nodeDetail)}</p>
           </article>
         `;
       }).join("")}
@@ -1221,6 +1412,19 @@ function renderGoals() {
         <span>${escapeHtml(selectedNode.type === "ideal" ? "ideal" : selectedNode.type)}</span>
         <h3>${escapeHtml(selectedNode.label)}</h3>
         <p>${escapeHtml(selectedNode.detail)}</p>
+        ${selectedNote ? `<p class="graph-note">${escapeHtml(selectedNote)}</p>` : ""}
+        <div class="graph-detail-actions">
+          ${
+            selectedEntity.type === "goal"
+              ? `<button class="secondary-action" type="button" data-toggle-goal-done="${selectedEntity.item?.id}">${selectedEntity.item?.done ? "Mark active" : "Mark complete"}</button>`
+              : ""
+          }
+          ${
+            selectedEntity.type === "goal" || selectedEntity.type === "task"
+              ? `<button class="secondary-action" type="button" data-edit-node-note="${selectedNode.id}">${selectedNote ? "Edit note" : "Add note"}</button>`
+              : ""
+          }
+        </div>
         <div class="graph-detail-stats">
           <b>${incoming}</b><small>feeds in</small>
           <b>${outgoing}</b><small>feeds out</small>
@@ -1341,7 +1545,7 @@ function suggestedGoals() {
       return [title, `${outcome} for ${target}`];
     });
   }
-  return sets[kind];
+  return sets[kind] || sets.general;
 }
 
 function suggestedTodosForGoals(goals) {
@@ -1425,7 +1629,7 @@ function suggestedTodosForGoals(goals) {
       ["Write a diary reflection", "Other", fourth]
     ]
   };
-  return sets[kind].map(([text, category, goalId], index) => ({ id: crypto.randomUUID(), text, category, dueDate: dateOffsetValue(index), goalId, done: false }));
+  return (sets[kind] || sets.general).map(([text, category, goalId], index) => ({ id: crypto.randomUUID(), text, category, dueDate: dateOffsetValue(index), goalId, done: false, note: "" }));
 }
 
 function suggestedOpportunitiesForGoals(goals) {
@@ -1525,7 +1729,7 @@ function suggestedOpportunitiesForGoals(goals) {
       ["Mentor or community lead", third]
     ]
   };
-  return sets[kind].map(([title, goalId]) => ({ id: crypto.randomUUID(), title, goalId }));
+  return (sets[kind] || sets.general).map(([title, goalId]) => ({ id: crypto.randomUUID(), title, goalId }));
 }
 
 function extractJson(text) {
@@ -1582,16 +1786,19 @@ function applyGeneratedPlan(plan) {
   state.goals = plan.goals.slice(0, 6).map((goal) => ({
     id: crypto.randomUUID(),
     title: goal.title,
-    outcome: goal.outcome || "Meaningful progress"
+    outcome: goal.outcome || "Meaningful progress",
+    done: false,
+    note: ""
   }));
   const goalForTitle = (title) => state.goals.find((goal) => goal.title.toLowerCase() === String(title || "").toLowerCase()) || state.goals[0];
-  state.todos = (plan.todos || []).slice(0, 8).map((todo) => ({
+  state.todos = (plan.todos || []).slice(0, 8).map((todo, index) => ({
     id: crypto.randomUUID(),
     text: todo.text,
     category: todo.category || "Goal work",
     dueDate: todo.dueDate || dateOffsetValue(index),
     goalId: goalForTitle(todo.goalTitle).id,
-    done: false
+    done: false,
+    note: ""
   }));
   state.opportunities = (plan.opportunities || []).slice(0, 6).map((opportunity) => ({
     id: crypto.randomUUID(),
@@ -1882,29 +2089,68 @@ pageButtons.forEach((button) => {
 });
 
 startVector.addEventListener("click", () => {
-  startScreen.classList.add("is-hidden");
-  authScreen.classList.remove("is-hidden");
+  showAuthScreen();
 });
 
 authForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  state.auth = {
-    signedIn: true,
-    email: authEmail.value.trim()
-  };
-  authPassword.value = "";
-  saveState();
-  authScreen.classList.add("is-hidden");
-  setupScreen.classList.remove("is-hidden");
-  syncSetupFields();
-  setSetupStep(0);
+  const submitButton = authForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const label = authEmail.value.trim();
+    const userId = normalizeUserId(label);
+    const password = authPassword.value;
+    if (!userId || !password) {
+      window.alert("Please enter both a username and password.");
+      return;
+    }
+
+    const users = loadUsers();
+    const hash = passwordHash(userId, password);
+    if (users[userId] && users[userId].passwordHash !== hash) {
+      window.alert("That password does not match this user.");
+      authPassword.focus();
+      return;
+    }
+
+    if (!users[userId]) {
+      users[userId] = {
+        label,
+        passwordHash: hash,
+        createdAt: new Date().toISOString()
+      };
+      saveUsers(users);
+    } else if (users[userId].label !== label) {
+      users[userId].label = users[userId].label || label;
+      saveUsers(users);
+    }
+
+    state = stateForUser(userId, users[userId].label || label);
+    localStorage.setItem(currentUserKey, userId);
+    authPassword.value = "";
+    normalizeState();
+    saveState();
+    renderShell();
+    if (state.auth.setupComplete) {
+      renderAll();
+      setPage("dashboard");
+    } else {
+      syncSetupFields();
+      setSetupStep(0);
+    }
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 signOut.addEventListener("click", () => {
-  state.auth.signedIn = false;
   saveState();
+  localStorage.removeItem(currentUserKey);
+  state = signedOutState();
+  normalizeState();
   renderAll();
-  startScreen.classList.remove("is-hidden");
+  authPassword.value = "";
+  setPage("dashboard");
 });
 
 function syncSetupFields() {
@@ -1927,24 +2173,30 @@ function setSetupStep(step) {
 }
 
 async function finishSetup() {
-  state.profile = {
-    name: setupName.value.trim() || "Student",
-    ambition: setupAmbition.value.trim(),
-    target: setupTarget.value.trim(),
-    stage: setupStage.value,
-    time: setupTime.value,
-    pressure: setupPressure.value,
-    horizon: setupHorizon.value,
-    goalTypes: selectedValues("#setupScreen [data-goal-type]"),
-    constraints: selectedValues("#setupScreen [data-constraint]")
-  };
-  if (!state.profile.goalTypes.length) state.profile.goalTypes = inferGoalTypes(state.profile);
-  await regeneratePlan({ replaceStaleDefaults: true });
-  saveState();
-  setupScreen.classList.add("is-hidden");
-  workspaceShell.classList.remove("is-hidden");
-  renderAll();
-  setPage("dashboard");
+  setupNext.disabled = true;
+  try {
+    state.profile = {
+      name: setupName.value.trim() || "Student",
+      ambition: setupAmbition.value.trim(),
+      target: setupTarget.value.trim(),
+      stage: setupStage.value,
+      time: setupTime.value,
+      pressure: setupPressure.value,
+      horizon: setupHorizon.value,
+      goalTypes: selectedValues("#setupScreen [data-goal-type]"),
+      constraints: selectedValues("#setupScreen [data-constraint]")
+    };
+    if (!state.profile.goalTypes.length) state.profile.goalTypes = inferGoalTypes(state.profile);
+    await regeneratePlan({ replaceStaleDefaults: true });
+    state.auth.setupComplete = true;
+    saveState();
+    renderAll();
+    setPage("dashboard");
+  } catch (error) {
+    window.alert("Vector could not finish setup. Please try again.");
+  } finally {
+    setupNext.disabled = false;
+  }
 }
 
 setupBack.addEventListener("click", () => setSetupStep(onboardingStep - 1));
@@ -1958,26 +2210,35 @@ setupNext.addEventListener("click", () => {
 
 profileForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  state.profile = {
-    name: profileName.value.trim() || "Student",
-    time: profileTime.value,
-    ambition: profileAmbition.value.trim(),
-    target: profileTarget.value.trim(),
-    stage: profileStage.value,
-    pressure: profilePressure.value,
-    horizon: profileHorizon.value,
-    goalTypes: selectedValues("#profileForm [data-goal-type]"),
-    constraints: selectedValues("#profileForm [data-constraint]")
-  };
-  if (!state.profile.goalTypes.length) state.profile.goalTypes = inferGoalTypes(state.profile);
-  await regeneratePlan({ replaceStaleDefaults: true });
-  saveState();
-  renderAll();
-  setPage("dashboard");
+  const submitButton = profileForm.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    state.profile = {
+      name: profileName.value.trim() || "Student",
+      time: profileTime.value,
+      ambition: profileAmbition.value.trim(),
+      target: profileTarget.value.trim(),
+      stage: profileStage.value,
+      pressure: profilePressure.value,
+      horizon: profileHorizon.value,
+      goalTypes: selectedValues("#profileForm [data-goal-type]"),
+      constraints: selectedValues("#profileForm [data-constraint]")
+    };
+    if (!state.profile.goalTypes.length) state.profile.goalTypes = inferGoalTypes(state.profile);
+    await regeneratePlan({ replaceStaleDefaults: true });
+    state.auth.setupComplete = true;
+    saveState();
+    renderAll();
+    setPage("dashboard");
+  } catch (error) {
+    window.alert("Vector could not save your profile. Please try again.");
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 function applySuggestedGoals({ replaceStaleDefaults = false } = {}) {
-  const suggestions = suggestedGoals().map(([title, outcome]) => ({ id: crypto.randomUUID(), title, outcome }));
+  const suggestions = suggestedGoals().map(([title, outcome]) => ({ id: crypto.randomUUID(), title, outcome, done: false, note: "" }));
   const defaultTitles = new Set(defaultState.goals.map((goal) => goal.title));
   const allPlanningText = [
     ...state.goals.map((goal) => `${goal.title} ${goal.outcome}`),
@@ -2050,7 +2311,10 @@ todoForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const text = todoText.value.trim();
   if (!text) return;
-  state.todos.unshift({ id: crypto.randomUUID(), text, category: todoCategory.value, dueDate: todoDue?.value || todayValue(), goalId: todoGoal.value, done: false });
+  const todo = { id: crypto.randomUUID(), text, category: todoCategory.value, dueDate: todoDue?.value || todayValue(), goalId: todoGoal.value, done: false, note: "" };
+  state.todos.unshift(todo);
+  state.graphFilters = { ...defaultState.graphFilters, ...state.graphFilters, tasks: true };
+  state.selectedGraphNode = `todo-${todo.id}`;
   todoText.value = "";
   todoCategory.value = state.settings.defaultCategory;
   if (todoDue) todoDue.value = todayValue();
@@ -2090,9 +2354,13 @@ scheduleForm.addEventListener("submit", (event) => {
   const existingBlock = state.schedule.find((block) => block.id === editingScheduleId);
   if (existingBlock) {
     Object.assign(existingBlock, blockData);
+    state.selectedGraphNode = `schedule-${existingBlock.id}`;
   } else {
-    state.schedule.push({ id: crypto.randomUUID(), ...blockData });
+    const block = { id: crypto.randomUUID(), ...blockData };
+    state.schedule.push(block);
+    state.selectedGraphNode = `schedule-${block.id}`;
   }
+  state.graphFilters = { ...defaultState.graphFilters, ...state.graphFilters, schedule: true };
   editingScheduleId = "";
   scheduleTitle.value = "";
   scheduleCategory.value = state.settings.defaultCategory;
@@ -2235,7 +2503,9 @@ goalForm.addEventListener("submit", (event) => {
   state.goals.push({
     id: crypto.randomUUID(),
     title,
-    outcome: goalOutcome.value.trim() || "Long-term progress"
+    outcome: goalOutcome.value.trim() || "Long-term progress",
+    done: false,
+    note: ""
   });
   goalTitle.value = "";
   goalOutcome.value = "";
@@ -2307,13 +2577,32 @@ diaryForm.addEventListener("submit", (event) => {
 
 resetWorkspace.addEventListener("click", () => {
   if (!confirm("Reset this local Vector workspace?")) return;
-  localStorage.removeItem(storageKey);
-  state = seedState(defaultState);
+  const userId = normalizeUserId(state.auth.email);
+  if (state.auth.signedIn && userId) {
+    localStorage.removeItem(userStateKey(userId));
+    const users = loadUsers();
+    state = stateForUser(userId, users[userId]?.label || state.auth.email);
+  } else {
+    localStorage.removeItem(storageKey);
+    state = signedOutState();
+  }
   normalizeState();
   saveState();
   renderAll();
-  setPage("dashboard");
+  if (state.auth.signedIn && !state.auth.setupComplete) {
+    syncSetupFields();
+    setSetupStep(0);
+  } else {
+    setPage("dashboard");
+  }
 });
+
+document.addEventListener("click", (event) => {
+  if (!event.isTrusted) return;
+  const target = event.target.closest("button, .choice-grid label, input[type='checkbox']");
+  if (!target || target.disabled || target.getAttribute("aria-disabled") === "true") return;
+  playUiClickSound();
+}, true);
 
 document.addEventListener("click", (event) => {
   const selectedGraphNode = event.target.closest("[data-graph-node]");
@@ -2328,7 +2617,38 @@ document.addEventListener("click", (event) => {
 
   const addEdge = event.target.closest("[data-add-edge]");
   const resetGraph = event.target.closest("[data-reset-graph]");
+  const fullscreenGraph = event.target.closest("[data-toggle-graph-fullscreen]");
+  const goalDoneId = event.target.dataset.toggleGoalDone;
+  const noteNodeId = event.target.dataset.editNodeNote;
   const edgeId = event.target.dataset.deleteEdge;
+  if (fullscreenGraph) {
+    document.querySelector("[data-page-panel='goals']")?.classList.toggle("is-graph-fullscreen");
+    fullscreenGraph.textContent = document.querySelector("[data-page-panel='goals']")?.classList.contains("is-graph-fullscreen") ? "Exit full screen" : "Full screen";
+    return;
+  }
+  if (goalDoneId) {
+    const goal = state.goals.find((item) => item.id === goalDoneId);
+    if (goal) {
+      goal.done = !goal.done;
+      saveState();
+      renderAll();
+      setPage("goals");
+    }
+    return;
+  }
+  if (noteNodeId) {
+    const { type, item } = graphEntityForNode(noteNodeId);
+    if (item && (type === "goal" || type === "task")) {
+      const nextNote = window.prompt(type === "goal" ? "Goal note" : "Task note", item.note || "");
+      if (nextNote !== null) {
+        item.note = nextNote.trim();
+        saveState();
+        renderAll();
+        setPage("goals");
+      }
+    }
+    return;
+  }
   if (addEdge) {
     const from = document.querySelector("#graphEdgeFrom")?.value;
     const to = document.querySelector("#graphEdgeTo")?.value;
@@ -2376,7 +2696,8 @@ document.addEventListener("click", (event) => {
         category: "Admin",
         dueDate: todayValue(),
         goalId: opportunity.goalId,
-        done: false
+        done: false,
+        note: ""
       });
       state.graphFilters = { ...defaultState.graphFilters, ...state.graphFilters, tasks: true };
       saveState();
