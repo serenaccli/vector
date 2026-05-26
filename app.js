@@ -10,7 +10,7 @@ const defaultState = {
     setupComplete: false
   },
   profile: {
-    name: "Serena",
+    name: "Student",
     time: "6-10 hours/week",
     ambition: "I want to become a successful game designer while maintaining work-life balance and eventually moving to Japan.",
     target: "Japan",
@@ -129,7 +129,6 @@ const goalTypeBlueprints = {
   travel: ["Travel plan", "Dates, places, costs, documents, safety, and priorities"],
   relocation: ["Relocation path", "Housing, work or study route, documents, community, and timing"],
   visa: ["Visa readiness", "Eligibility, documents, deadlines, fees, and backup routes"],
-  japan: ["Japan pathway", "Language, money, route, culture, documents, and opportunity map"],
   culture: ["Culture immersion", "Reading, language, communities, etiquette, and local knowledge"],
   logistics: ["Logistics system", "Documents, transport, bookings, timelines, and risk buffer"],
   "city-life": ["City life map", "Neighborhoods, transport, cost, safety, routines, and belonging"],
@@ -234,7 +233,6 @@ const opportunityBlueprints = {
   travel: ["Student travel grant", "Low-cost itinerary board", "Passport/document checklist"],
   relocation: ["Relocation cost sheet", "Neighborhood research", "Remote-friendly employer list"],
   visa: ["Visa eligibility checklist", "Immigration appointment notes", "Required documents tracker"],
-  japan: ["JET Programme research", "Japan internship board", "Japanese language exchange"],
   culture: ["Cultural society event", "Local community group", "Etiquette and history reading list"],
   logistics: ["Travel insurance comparison", "Flight price tracker", "Document backup system"],
   "city-life": ["Neighborhood comparison", "Transit pass research", "Cost-of-living map"],
@@ -569,7 +567,9 @@ function normalizeState() {
     if (!todo.category) todo.category = "Goal work";
     if (!("dueDate" in todo)) todo.dueDate = "";
   });
-  state.profile.goalTypes = [...new Set((state.profile.goalTypes || []).map((type) => (type === "space" ? "aerospace" : type)))];
+  state.profile.goalTypes = [...new Set((state.profile.goalTypes || [])
+    .filter((type) => type !== "japan")
+    .map((type) => (type === "space" ? "aerospace" : type)))];
   if (!state.nodePositions) state.nodePositions = {};
   if (!state.customEdges) state.customEdges = [];
   if (!state.schedule) state.schedule = [];
